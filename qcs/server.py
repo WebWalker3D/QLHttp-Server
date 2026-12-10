@@ -42,6 +42,7 @@ def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max
     setup=False
     seen_control=False
     exchanges={}
+    used_exchange_ids=set()
     last=time.monotonic()
     completed=0
     while not connection.closed and completed<max_requests and time.monotonic()-last<idle_seconds:
@@ -101,6 +102,9 @@ def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max
                 for msg in x.framer.feed(event.data):
                     if x.req is None:
                         x.req=p.parse_request(msg,profile)
+                        if x.req.exchange_id in used_exchange_ids:
+                            raise p.ProtocolError("reused QLH1 exchange identifier")
+                        used_exchange_ids.add(x.req.exchange_id)
                         if x.req.length:
                             if not _queue(connection,1,p.ready(event.stream,x.req.exchange_id,0,x.req.head_hash)):
                                 raise p.ProtocolError("control queue full")
@@ -129,6 +133,7 @@ def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max
             x.response=output
             x.reply_head=p.response_head(x.req,output.status,output.body,output.headers)
         elif event.kind=="StreamReset":
+            if event.stream==1:raise p.ProtocolError("control stream reset")
             # Dropped exchanges are not replayed; the client must open a new attempt.
             exchanges.pop(event.stream,None)
         elif event.kind=="Direct":
