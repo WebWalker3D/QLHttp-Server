@@ -52,7 +52,7 @@ def main(argv=None):
             if family==socket.AF_INET6:sock.setsockopt(socket.IPPROTO_IPV6,socket.IPV6_V6ONLY,1)
             if args.command=="serve":
                 site=Site(cfg.root,cfg.index,cfg.profile.max_body)
-                handlers=Handlers(site,php_cgi=cfg.php_cgi,cgi_dir=cfg.cgi_dir)
+                handlers=Handlers(site,php_cgi=cfg.php_cgi,cgi_dir=cfg.cgi_dir,authority=cfg.profile.authority)
                 sock.bind((cfg.bind,cfg.port))
                 print(json.dumps({"listening":sock.getsockname(),"authority":cfg.profile.authority,
                                   "mode":"pinned-peer-only","version":__version__}),flush=True)
