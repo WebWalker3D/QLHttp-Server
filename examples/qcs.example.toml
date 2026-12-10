@@ -1,0 +1,17 @@
+# Run from this repository; paths below are relative to this TOML file.
+[server]
+root = "site"
+identity = "../identities/server.key"
+peer = "../identities/client.pub"
+bind = "127.0.0.1"
+port = 49444
+authority = "demo.ql:443"
+service = "demo/site/v1"
+scope_id = "0000000000000000000000000000000000000000000000000000000000000000"
+index = ["index.html", "index.htm"]
+max_body_bytes = 8388608
+timeout_seconds = 30
+
+[handlers]
+# php_cgi = "../runtimes/php/bin/php-cgi"
+# cgi_dir = "/cgi-bin"
