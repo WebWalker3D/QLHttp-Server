@@ -74,6 +74,10 @@ class Site:
         return os.path.join(self.root,matched.lstrip("/")),matched
 
     def read(self,path:str,method:str="GET",headers=())->Response:
+        # Never leak dynamic source when a PHP/CGI runtime is absent or disabled.
+        protected=(".php",".phtml",".phar",".cgi",".py",".rb",".pl",".sh",".rs",".pem",".key",".pub",".ini",".toml",".env",".sql",".sqlite",".db",".inc")
+        if path.lower().endswith(protected):
+            return response(404,b"Not Found")
         try:
             fd,info,name=self._open(path)
         except (FileNotFoundError,NotADirectoryError):
