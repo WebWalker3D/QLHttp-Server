@@ -93,7 +93,7 @@ class Framer:
             raw = bytes(self.buffer[:HEADER.size+n])
             del self.buffer[:HEADER.size+n]
             result.append(Frame(kind,raw[HEADER.size:],raw))
-        if len(self.buffer) > MAX_HEAD + HEADER.size:
+        if len(self.buffer) > max(MAX_HEAD, MAX_FRAME) + HEADER.size:
             raise ProtocolError("unbounded partial frame")
         return result
     def finish(self):
