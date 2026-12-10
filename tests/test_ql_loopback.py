@@ -83,3 +83,49 @@ class LiveQLHttpTests(unittest.TestCase):
                 finally:worker.join(18)
                 self.assertFalse(worker.is_alive(),"large response did not finish")
                 if errors:raise errors[0]
+
+
+class ReusableClientTests(unittest.TestCase):
+    def test_hybrid_session_reuses_connection_for_upload_and_head(self):
+        from qcs import client as qclient
+        from qcs.site import Response,response
+        self.assertTrue(hasattr(qclient,"Client"),"a reusable request client is required")
+        server_key=MLDSA65PrivateKey.generate()
+        client_key=MLDSA65PrivateKey.generate()
+        profile=p.Profile("example.ql:443","example/site/v1",bytes(32))
+        body=b"upload-content-"*12000
+        calls=[]
+        class App:
+            def dispatch(self,req,data):
+                calls.append((req.method,req.query,len(data)))
+                if req.method=="HEAD":return Response(200,(("content-length","987"),),b"")
+                if req.method=="POST":return Response(201,(("set-cookie","a=z"),("set-cookie","a=a")),data)
+                return response(200,b"hello")
+        failures=[];counts=[]
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as srv:
+            srv.bind(("127.0.0.1",0))
+            def serve():
+                try:
+                    with session.accept(srv,server_key,client_key.public_key(),10,suite=2) as conn:
+                        counts.append(serve_connection(conn,profile,App(),idle_seconds=10,max_requests=3))
+                except BaseException as error:failures.append(error)
+            worker=threading.Thread(target=serve,daemon=True)
+            worker.start()
+            try:
+                with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                    sock.bind(("127.0.0.1",0))
+                    with session.connect(sock,srv.getsockname(),client_key,server_key.public_key(),10,suite=2) as conn:
+                        self.assertEqual(conn.suite,2)
+                        client=qclient.Client(conn,profile)
+                        self.assertEqual(client.request("/",timeout=10)[2],b"hello")
+                        status,fields,data=client.request("/",method="HEAD",timeout=10)
+                        self.assertEqual((status,dict(fields)["content-length"],data),(200,"987",b""))
+                        status,fields,data=client.request("/submit?a=1&a=2",method="POST",body=body,fields=(("content-type","application/octet-stream"),),timeout=15)
+                        self.assertEqual((status,fields,data),(201,(("set-cookie","a=z"),("set-cookie","a=a")),body))
+                        self.assertTrue(client.draining)
+                        with self.assertRaises(p.ProtocolError):client.request("/")
+            finally:worker.join(15)
+            self.assertFalse(worker.is_alive())
+            if failures:raise failures[0]
+        self.assertEqual(counts,[3])
+        self.assertEqual(calls,[("GET","",0),("HEAD","",0),("POST","a=1&a=2",len(body))])

@@ -1,12 +1,33 @@
 # Changelog
 
-## 0.1.0 — development foundation
+## 0.2.0 — alpha overhaul
 
-- Initialize **Quantum Content Server** under CPAL-1.0.
-- Add restricted QLH1 RAW-body application framing over existing QLS6.
-- Implement pinned-peer QLHttp serve/fetch tools, bounded static file routing and validator headers.
-- Provide opt-in CGI and PHP-CGI adapters (PHP runtime not yet bundled; no PHP-FPM service required).
-- Add protocol, static traversal, source disclosure and dynamic CGI regression tests.
-- Document deployment limits, independent QLHttp conformance and standalone-runtime roadmap.
+### Added
 
-Pre-alpha. Quantum Leap's QLH1 draft is not yet frozen; this is not public production web hosting.
+- Current immutable Quantum Leap 6.2.3 dependency, explicit hybrid suite 2 default and no implicit downgrade.
+- Reusable QLH1 client, verified request bodies, request headers/methods, receive receipts, drain and correlated cancellation handling.
+- Active-request, aggregate buffer and absolute deadline enforcement; bounded final-response flush.
+- Conditional cache preconditions, weak/list/wildcard ETag matching, single byte ranges and If-Range.
+- PHP directory indexes, optional front-controller routing, real form/upload/session fixtures and explicit PHP configuration.
+- Real per-request Node application modules with async and binary responses, ordered cookies and bounded stream accumulation.
+- Portable Linux builder containing Python/QCS/QL/PHP/Node, selected PHP extensions, library and license inventories, relocatable launchers and integrity manifest verification.
+- `qcs init`, stronger `check`, `self-test`, `verify-bundle`, and file/body/header options for `fetch`.
+
+### Fixed
+
+- Dynamic source disclosure through configured indexes, protected-source backups and database sidecars.
+- Blocking FIFO/device opens and script validation/execution pathname races.
+- HEAD error bodies, lost representation lengths, duplicate-cookie loss/reordering and stale Last-Modified comparisons.
+- CGI Location status, missing-script status, malformed worker headers, unsafe environment forwarding, worker timeout status and lingering ordinary descendants.
+- Node CommonJS handler selection and per-chunk memory amplification.
+- Invalid response metadata, query control escapes, noncanonical DATA segmentation and unchecked profile types.
+- Completed exchange body retention, ignored active/deadline limits and truncated final flushes.
+- Listener termination after an invalid association, malformed configuration type crashes, oversized/FIFO configuration reads, and partial initialization after a write failure.
+
+### Explicit boundaries
+
+This remains a known-peer alpha. QLH1 upstream standardization, Feather native ql://, public/multi-client admission, unbounded streaming, persistent Node framework adapters, worker isolation and production/WAN qualification are not declared complete. PHP database drivers do not supply a database server.
+
+## 0.1.0 — foundation
+
+Initial QLH1 RAW reference framing over QLS6, pinned-peer static hosting, opt-in CGI/PHP-CGI adapters, CPAL attribution, examples and regression tests.

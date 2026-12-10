@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -19,23 +19,96 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install pinned Quantum Leap and QCS
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: "24.22.3"
+      - name: Install real PHP-CGI
         run: |
-          python -m pip install "cryptography==51.0.1" "git+https://github.com/WebWalker3D/Quantum-Leap.git@1b0ec330438e0f5896e4e80f44c92f2004214508"
-          python -m pip install .
-      - name: Validate installed package and license
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cgi
+      - name: Install QCS and immutable Quantum Leap dependency
+        run: python -m pip install . "build==1.4.0"
+      - name: Validate installed package and notices
         run: |
           qcs --version
           python - <<'PY'
           import importlib.metadata as m
           from pathlib import Path
-          assert m.version("quantum-content-server") == "0.1.0"
-          assert Path("LICENSE").read_text().startswith("Common Public Attribution License Version 1.0")
-          assert "CPAL-1.0" in Path("pyproject.toml").read_text()
+          from qcs import __version__
+          assert m.version("quantum-content-server") == __version__
+          assert m.version("quantum-leap-transport") == "6.2.3"
           license_text = Path("LICENSE").read_text()
+          assert license_text.startswith("Common Public Attribution License Version 1.0")
           assert "The Original Code is Quantum Content Server." in license_text
           assert "Attribution URL: https://github.com/WebWalker3D/QLHttp-Server" in license_text
           assert "The Original Code is Quantum Leap." not in license_text
+          assert Path("qcs/node_worker.mjs").is_file()
           PY
-      - name: Test application, safety and QLS6 loopback
+      - name: Test actual runtimes, protocol, safety and hybrid loopback
+        env:
+          QCS_PHP_CGI: /usr/bin/php-cgi8.3
         run: python -m unittest discover -s tests -v
+      - name: Exercise installed operator diagnostic
+        run: qcs self-test --php-cgi /usr/bin/php-cgi8.3 --node "$(command -v node)"
+      - name: Build source and wheel packages
+        run: python -m build
+
+  portable-bundle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: "24.22.3"
+      - name: Install builder inputs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3.12-venv python3.12-dev binutils \
+            php8.3-cgi php8.3-common php8.3-mysql php8.3-mbstring php8.3-xml \
+            php8.3-curl php8.3-gd php8.3-intl php8.3-zip php8.3-sqlite3
+          /usr/bin/python3.12 -m venv /tmp/qcs-build-venv
+          /tmp/qcs-build-venv/bin/python -m pip install . "pyinstaller==6.19.0" "pyinstaller-hooks-contrib==2026.11"
+      - name: Build portable QCS with PHP and Node
+        run: |
+          node_path="$(command -v node)"
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/nodejs/node/v24.22.3/LICENSE -o /tmp/qcs-node-LICENSE
+          /tmp/qcs-build-venv/bin/python scripts/build_bundle.py \
+            --php-cgi /usr/bin/php-cgi8.3 \
+            --php-extensions /usr/lib/php/20230831 \
+            --node "$node_path" --node-license /tmp/qcs-node-LICENSE \
+            --license-dir /usr/share/doc \
+            --output dist/quantum-content-server-0.2.0-linux-x86_64
+      - name: Verify relocation and clean-host execution
+        run: |
+          mkdir -p '/tmp/qcs relocation'
+          cp -a dist/quantum-content-server-0.2.0-linux-x86_64 '/tmp/qcs relocation/bundle'
+          docker run --rm --network none \
+            -v '/tmp/qcs relocation/bundle:/opt/qcs bundle:ro' ubuntu:24.04 \
+            /bin/sh -ec '
+              ! command -v python3
+              ! command -v php
+              ! command -v php-cgi
+              ! command -v node
+              ! command -v php-fpm
+              ! command -v nginx
+              ! command -v apache2
+              "/opt/qcs bundle/bin/qcs" verify-bundle
+              "/opt/qcs bundle/bin/qcs" self-test
+              "/opt/qcs bundle/bin/qcs" init --directory /tmp/example-site
+              "/opt/qcs bundle/bin/qcs" check --config /tmp/example-site/server.toml
+              "/opt/qcs bundle/bin/qcs" verify-bundle
+            '
+      - name: Archive and checksum
+        run: |
+          tar -czf dist/quantum-content-server-0.2.0-linux-x86_64.tar.gz -C dist quantum-content-server-0.2.0-linux-x86_64
+          cd dist
+          sha256sum quantum-content-server-0.2.0-linux-x86_64.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: qcs-0.2.0-linux-x86_64
+          path: |
+            dist/quantum-content-server-0.2.0-linux-x86_64.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
