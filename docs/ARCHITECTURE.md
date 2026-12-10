@@ -1,31 +1,43 @@
-# Architecture — QLHttp is the network boundary
+# Architecture
 
-Quantum Content Server is its own site application, not a fork of Nginx. Network delivery comes from the public QLS6 interface in Quantum Leap. QCS does not reimplement post-quantum key exchange, signatures, AEAD, replay protection, congestion control or retransmission.
+QCS is the content layer above Quantum Leap's QLS6 authenticated session engine. It uses QLH1 application framing and does not implement its own key exchange, congestion controller or retransmission protocol.
 
-## 0.1.0: restricted first implementation
+```mermaid
+flowchart TD
+    Client["qcs client"] --> Session["Pinned QLS6 association"]
+    Session --> Exchange["QLH1 validation and verified bodies"]
+    Exchange --> Routes["QCS routing"]
+    Routes --> Static["Static files"]
+    Routes --> PHP["PHP-CGI or CGI worker"]
+    Routes --> Node["Node application module"]
+```
 
-The [QLHttp draft](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/QLHTTP_DRAFT.md) proposes wire profile **QLH1**. QCS 0.1 implements a **RAW-only subset** over a pinned QLS6 session: one app-scope HELLO/WELCOME, interactive control stream ID 1, odd client request streams, canonical known-length request/response HEAD, END and FIN, and BODY_READY for non-empty bodies. QLH1 is still a draft and this code is not an independently qualified implementation.
+## Trust and session ownership
 
-The server uses the current QLS6 accept() API: one authorized client pin and one transport socket lease. It serially serves associations and handles multiple request streams per association up to the explicit session limits, but this is **not** a multi-peer public listener. All site context (authority, deployment-service label, 32-byte scope ID, resource caps) is configured by the operator and verified at setup. Client-supplied authorities are not destinations.
+Each configuration supplies a private ML-DSA-65 seed, a distinct peer public pin, authority, service, scope and matching application limits. The CLI passes an explicit crypto suite to both `connect` and `accept`; suite 2 combines X25519 and ML-KEM-768. There is no automatic suite downgrade.
 
-The static layer opens the document root with directory-file descriptors and O_NOFOLLOW, checks regular file identity before/after reading and blocks hidden names, symlink traversal, and script/source extensions in the static path. If a handler fails, script sources are not served.
+The upstream session object leases its socket and has a single owner. QCS therefore accepts one association from its configured peer at a time, then returns to accepting. Several request streams can be active within that association. This is not a public multi-client listener. A malformed association does not terminate the accept loop.
 
-## Dynamic application adapters
+## Request lifecycle
 
-CGI and PHP-CGI are separate from the QL transport. The optional adapter maps a verified QLHttp request to selected CGI environment variables, sends a bounded complete body over stdin, and checks bounded output headers and body. It does not install PHP-FPM or run a shell with untrusted arguments.
+HELLO/WELCOME binds the application context and limits. A request head declares a known body length and hash; the server sends BODY_READY before accepting a nonempty body. Canonical DATA segmentation, END and stream completion must all verify before dispatch. Deadlines cover incomplete heads and slow uploads. Active-request and aggregate buffer reservations prevent a collection of accepted bodies from growing without bound.
 
-A PHP-CGI executable still needs to exist. To satisfy the eventual zero-extra-installation goal, QCS releases must package a tested PHP interpreter and extensions *inside* the distribution with all license notices. A PHP site needing MySQL, Redis, proprietary extensions, etc. will still need those separately unless bundled and configured.
+Static reads use descriptor-relative, no-follow, nonblocking traversal and require regular files. The selected index is checked against source/secret policies. Dynamic execution inherits the validated script descriptor instead of reopening its pathname.
 
-The worker's resource limits are not equivalent to OS-level sandboxing. Run it under a dedicated unprivileged account, use container/namespace isolation, and implement per-route policies before exposing untrusted dynamic code.
+A response head binds to its request. The client validates declared length, headers, body hash, END and stream completion, then emits a RECEIVED control message. Completed request/response bodies are released while compact correlation state remains for session controls. At its request limit the server sends DRAIN and flushes outstanding transport data to its bounded deadline.
 
-## Production readiness blockers
+See [QLH1_PROFILE.md](QLH1_PROFILE.md) for exact control support and representation restrictions.
 
-- Public website identity and anonymous visitor admission without disabling QLS6 peer authentication.
-- Multiple concurrent peers and services, connection rotation, request lifecycle and denial-of-service protection.
-- Full QLH1 conformance including cancel, errors, RECEIVED, idempotency, QSH6, streaming and budgets.
-- Large assets, range delivery, multipart forms/uploads, WebSocket/SSE, cookies, redirects and HTTP-origin policy.
-- Sandboxed runtimes, PHP extension inventory, packaged server-side JS, WASI and optional CGI interpreters.
-- Cross-language Rust/Python vectors and independent cryptographic / protocol security audit.
-- Feather ql:// URL/origin handling and optionally authenticated name discovery.
+## Applications
 
-A real QLH1 HTTP gateway would be a *different, explicit* application service; QCS does not expose one by default.
+PHP and executable CGI run in fresh subprocesses with controlled environment, inherited script descriptor, bounded pipes, CPU/address-space/file-descriptor limits and an absolute timeout. The worker group is terminated on success as well as failure, so a script cannot leave ordinary descendants running. PHP uses CGI SAPI directly; no PHP-FPM daemon is involved.
+
+Node also runs once per request. It imports a configured module outside the web root, passes request metadata and a Buffer body, and serializes a bounded response. JavaScript heap size, pipe bytes and wall time are bounded. Node's V8 address-space reservations prevent applying the PHP process address-space limit; use OS isolation for a total process-memory bound.
+
+Handlers are synchronous. The server can verify multiple upload streams, but application callbacks run one at a time and temporarily pause transport polling. Cancellation processed after an application's dispatch cannot roll back its writes. A worker pool requires a separate lifecycle/isolation design.
+
+## Distribution
+
+The source package pins Quantum Leap to an immutable revision. The portable builder freezes the Python application and copies explicit PHP/Node executables, PHP extensions, discovered shared-library dependencies and available third-party license/provenance records. The bundle locates itself independently of the current directory and runs through dedicated launchers. Every packaged entry is included in a SHA-256/type/mode manifest.
+
+See [STANDALONE_RUNTIME.md](STANDALONE_RUNTIME.md) for build inputs, platform assumptions and verification limits.

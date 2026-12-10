@@ -1,4 +1,4 @@
-# Run from this repository; paths below are relative to this TOML file.
+# Paths are relative to this TOML file. qcs init can generate a complete key/config pair.
 [server]
 root = "site"
 identity = "../identities/server.key"
@@ -8,10 +8,20 @@ port = 49444
 authority = "demo.ql:443"
 service = "demo/site/v1"
 scope_id = "0000000000000000000000000000000000000000000000000000000000000000"
-index = ["index.html", "index.htm"]
+# Explicit hybrid X25519 + ML-KEM-768. Both peers must agree; no downgrade.
+crypto_suite = 2
+index = ["index.html", "index.htm", "index.php"]
 max_body_bytes = 8388608
+max_active_requests = 4
+request_timeout_seconds = 30
 timeout_seconds = 30
 
 [handlers]
+timeout_seconds = 5
 # php_cgi = "../runtimes/php/bin/php-cgi"
+# php_ini = "../runtimes/php/php.ini"
+# php_front_controller = "/index.php"
 # cgi_dir = "/cgi-bin"
+# node = "../runtimes/node/bin/node"
+# node_app = "apps/hello.mjs"
+# node_route = "/api"

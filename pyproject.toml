@@ -4,15 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quantum-content-server"
-version = "0.1.0"
-description = "Experimental QLHttp-native Quantum Content Server over authenticated Quantum Leap sessions"
+dynamic = ["version"]
+description = "Quantum Leap native content hosting with static, PHP-CGI, CGI and Node application handlers"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "CPAL-1.0"
+license-files = ["LICENSE", "ATTRIBUTION.md"]
 authors = [{name = "Blaine Bouvier"}]
 keywords = ["quantum-leap", "qlhttp", "post-quantum", "content-server", "php", "cgi", "static-sites"]
-classifiers = ["Development Status :: 2 - Pre-Alpha", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP :: HTTP Servers"]
-dependencies = []
+classifiers = ["Development Status :: 3 - Alpha", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP :: HTTP Servers"]
+dependencies = [
+  "quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@151ffb7e9549465cb1704d0283c59fc696da2432",
+]
 
 [project.scripts]
 qcs = "qcs.cli:main"
@@ -20,3 +23,9 @@ quantum-content-server = "qcs.cli:main"
 
 [tool.setuptools]
 packages = ["qcs"]
+
+[tool.setuptools.dynamic]
+version = {attr = "qcs.__version__"}
+
+[tool.setuptools.package-data]
+qcs = ["*.mjs"]

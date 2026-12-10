@@ -1,51 +1,84 @@
-# Self-contained runtime distribution — proposed release contract
+# Portable QCS runtime distribution
 
-The end-user requirement is **one installable Quantum Content Server bundle** with the languages the distribution promises. An HTTP-to-QL bridge or an instruction to install php-fpm is not acceptable as the finished experience.
+QCS 0.2.0 includes an executable Linux bundle builder. It freezes QCS and Python with PyInstaller and packages explicitly supplied PHP-CGI, Node, selected PHP extensions and their ELF shared-library dependencies. The target machine does not need a Python/PHP/Node installation, Nginx, Apache or PHP-FPM.
 
-## Distribution structure
+This is a Linux/glibc distribution, not a universal static binary. It still requires the target operating system's compatible glibc, ELF loader and `/bin/sh`. The CI target is **Ubuntu 24.04 x86_64**. A bundle built on a newer platform must not be advertised as supporting older glibc hosts without testing there.
 
-~~~text
-quantum-content-server-X.Y.Z-linux-x86_64/
-  bin/qcs                    # native/standalone launcher (planned)
-  lib/quantum-leap/          # pinned QLS6 and QLH1 implementation
-  runtimes/php/bin/php-cgi   # official PHP CGI SAPI; no separate php-fpm
-  runtimes/php/lib/          # only required PHP modules and linked libraries
-  runtimes/php/php.ini       # controlled ini, per-site overrides restricted
-  runtimes/javascript/      # optional supported JS runtime
-  runtimes/wasm/            # optional WASI engine
-  licenses/                 # CPAL, PHP and third-party notices
-  examples/
-  manifest.json             # version, SHA-256, build toolchains, dependency tree
-~~~
+## Layout
 
-This is a **design**, not an archive already produced by the 0.1.0 foundation.
+| Path | Purpose |
+|---|---|
+| `bin/qcs` | Relocatable launcher |
+| `lib/qcs/` | Frozen application, Python and imported Python dependencies |
+| `runtimes/php/bin/php-cgi` | Relocatable PHP launcher with explicit ini and extension directory |
+| `runtimes/php/extensions/` | Supplied PHP extension modules |
+| `runtimes/php/php.ini` | Controlled default configuration |
+| `runtimes/node/bin/node` | Relocatable Node launcher |
+| `runtimes/lib/` | Required shared libraries, excluding the host glibc family |
+| `licenses/` | Upstream notices and binary dependency/source records |
+| `examples/` | Example configuration/site/application |
+| `manifest.json` | Version, runtime versions, ABI information, extensions and every packaged file's metadata/hash |
 
-The initial runtime target is Linux x86_64. Every binary release must be built reproducibly, smoke-tested in a clean minimal container that lacks Nginx/Apache, system PHP, php-fpm and Node, and verified by SHA-256 manifest. A user must be able to unpack, configure an identity, select a document root and start serving *without a separate application-server package installation*.
+Keep your site, keys, writable data and configuration **outside this directory**. Adding files inside a sealed distribution deliberately causes verification to fail.
 
-## PHP processing
+## Build
 
-Use upstream PHP's **CGI SAPI** as a process worker initially. This avoids FastCGI/PHP-FPM setup while preserving standard PHP superglobals and response headers. A persistent embedded SAPI or worker pool may be considered after benchmarking and isolation.
+Build on the oldest Linux/glibc platform you intend to support. Supply trusted executables: the builder runs their version probes and `ldd`; it is not a sandbox for an arbitrary downloaded binary.
 
-Required functions: GET/HEAD/POST, URL-encoded form handling, multipart uploads, response status and headers, sessions, redirects, cookies, include/require, OPcache (where effective), content type, environment and error handling. Bundle an explicit tested extension set: mbstring, XML, curl, OpenSSL, PDO, PDO_MySQL, MySQLi, GD, ZIP, fileinfo and intl, subject to distributable builds and license review.
+The CI build compiles the pinned upstream PHP 8.4.27 source with its embedded timezone database and common extensions built in. Distribution-patched PHP builds can depend on a fixed `/usr/share/zoneinfo` path and crash on a clean host; the bundle builder rejects a system timezone database instead of relying on that host data.
 
-Use a controlled per-site php.ini and allowlist application capabilities. Defaults must deny reads outside the site and explicit data/config mounts and avoid arbitrary subprocess launching. Libraries and extensions must be loaded from the bundle, not silently from the host.
+Install Python development/venv tools and the C/C++ library development packages listed in `.github/workflows/tests.yml` on the builder. These are build inputs, not target-host requirements. Use Node 24.22.3 with its exact upstream LICENSE document.
 
-For a WordPress-style qualification fixture, bring up its **database as a separately declared service**, never hide the dependency. Test install, login, uploads, forms, routing, cookies and multiple request sequences, not just printing PHP_VERSION.
+```sh
+python -m pip install . 'pyinstaller==6.19.0' 'pyinstaller-hooks-contrib==2026.11'
+python scripts/build_php.py \
+  --version 8.4.27 \
+  --sha256 dcf93923b0e38e0d5252b25b796520b5a47761a08b3488b6d0b5d1115764d3f0 \
+  --jobs 2 --output /tmp/qcs-php
+python scripts/build_bundle.py \
+  --php-cgi /tmp/qcs-php/bin/php-cgi \
+  --php-license /tmp/qcs-php/LICENSE \
+  --php-source-manifest /tmp/qcs-php/source.json \
+  --node /path/to/node-v24.22.3/bin/node \
+  --node-license /path/to/node-v24.22.3/LICENSE \
+  --license-dir /usr/share/doc \
+  --output dist/quantum-content-server-0.2.0-linux-x86_64
+```
 
-## Server-side JavaScript and compiled apps
+The outputs must not exist. The PHP archive hash is pinned to [the official release record](https://www.php.net/releases/index.php?json&version=8.4.27); the source builder records its URL, hash, configure flags and PHP license/embedded-component notices. For runtimes extracted outside the host filesystem, supply `--library-path` for their dependency directory and `--license-dir` for their copyright tree. `--input-manifest` can record verified Debian archive names, versions and SHA-256 values; the referenced `.deb` files must be beside it. See `--help` for the complete input interface.
 
-Browser JavaScript is a static asset and executes in Feather, not QCS. Server-side JS requires a distinct optional bundled engine. Decide between a minimal non-Node-compatible interpreter and a heavier Node-compatible runtime by measuring actual framework requirements, not by calling any JS interpreter “Node support.”
+The builder fails if a required shared library or a binary's license mapping is missing. It records hashes of inputs and package/source information where available. Where a stripped build image supplies copyright files but no package database, it records that provenance limitation explicitly instead of inventing package versions.
 
-Rust/C/C++ applications may run as explicitly configured compiled CGI handlers or future native/WASM plugins. Python/Ruby/Perl require corresponding optional interpreters and runtime libraries. A modular distribution can remain lean by shipping a core + selected runtime bundles, while a full-fat distribution contains common runtimes without extra installation.
+## Run and verify
 
-## Acceptance gates before advertising turnkey support
+```sh
+./bin/qcs verify-bundle
+./bin/qcs self-test
+./bin/qcs init --directory ../my-site
+./bin/qcs check --config ../my-site/server.toml
+./bin/qcs serve --config ../my-site/server.toml
+```
 
-1. Unpack a signed or hash-verified artifact onto a clean supported host with no external web/runtime packages.
-2. Start QCS with an existing, explicitly trusted QL identity.
-3. Serve HTML, CSS, browser JS, JSON, static media; validate MIME/cache/range behavior.
-4. Execute PHP forms, cookies, sessions, redirects, database requests and uploads **with bundled PHP alone**; confirm no PHP-FPM service/socket exists.
-5. Run a bounded CGI executable and, if included, JS and WASM application fixtures under a restricted OS identity.
-6. Verify bounded concurrency, slow-client pressure, cancellation/restart and no symlink traversal or secret disclosure.
-7. Pass independent Rust/Python QLH1 conformance, external review and real WAN tests before public deployment.
+`self-test` uses a real suite-2 encrypted QLS6 loopback association for static GET, HEAD, ranges, conditional caching, PHP form/cookie/timezone handling and Node application execution. It uses the bundled runtimes automatically. `init` enables bundled PHP in the server configuration; a Node module/route remains explicit.
 
-See [ROADMAP.md](ROADMAP.md) for milestones and [SECURITY.md](SECURITY.md) for current worker isolation limits.
+The manifest rejects changed, missing or added files, changed modes, nonregular entries, duplicate paths and symlink escapes. Its purpose is integrity relative to a trusted manifest. It cannot authenticate itself if an attacker replaces both a file and the manifest; verify a publisher-provided archive hash/signature through a trusted channel.
+
+CI relocates the output to a path containing spaces, mounts it read-only in `ubuntu:24.04` with networking disabled, verifies that Python/PHP/Node and common web-server commands are absent, then runs verification, encrypted runtime diagnostics, initialization and config validation. This is a deployment smoke test, not a WAN, performance or application compatibility benchmark.
+
+## PHP extension and application contract
+
+The upstream PHP build includes the common extensions directly in the executable. For optional dynamically supplied modules, the default ini enables PDO, MySQLnd, MySQLi/PDO_MySQL, mbstring, XML/DOM/SimpleXML/XMLReader/XMLWriter/XSL, curl, GD, intl, ZIP, SQLite/PDO_SQLite, fileinfo, ctype, iconv, exif, phar and tokenizer. The actual loaded module list and dynamically enabled extension list are in `manifest.json`. Dynamic modules are loaded in dependency order. OPcache is not promised to improve fresh CGI processes.
+
+The bundled ini suppresses error disclosure, disables `allow_url_include` and common subprocess functions, and uses temporary storage for sessions. Operators can supply a per-site `php_ini` outside the web root for explicit data/session paths and required capabilities. These settings are not a sandbox. See [SECURITY.md](SECURITY.md).
+
+PHP forms, multipart parsing, includes, sessions, redirects and repeated cookies have real interpreter fixtures. **A database server is not bundled.** MySQL drivers provide client connectivity; they do not make WordPress independent of a MySQL-compatible server. A full WordPress install/login/update/upload qualification remains an acceptance gate.
+
+## Node contract
+
+Node is included as a real runtime. QCS calls a configured application module once per request; it does not start an arbitrary persistent Express/Next TCP server. The worker supports asynchronous handlers, WHATWG Responses, binary bodies and ordered repeated cookies, with bounded response collection and an execution deadline. See [APPLICATIONS.md](APPLICATIONS.md).
+
+## Release provenance and limits
+
+QCS and Quantum Leap remain CPAL-1.0. PHP, Node, Python, cryptography, PyInstaller and copied libraries retain their original licenses and notices. `licenses/dependencies.json` maps copied binaries to the available notices and source provenance. Embedded third-party code cannot be discovered completely through `ldd`; original runtime build records and their notices remain necessary for a complete redistribution review.
+
+The builder does not claim bit-for-bit reproducibility, a complete external license audit, an external security audit or public-hosting readiness. Record the actual build inputs and clean-host test results before publishing a platform artifact. GitHub Actions outputs are candidate build artifacts; creating a tagged release is a separate publication step.

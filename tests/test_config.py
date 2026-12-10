@@ -61,3 +61,88 @@ scope_id = "0000000000000000000000000000000000000000000000000000000000000000"
         self.write()
         with self.cfg.open("a") as f:f.write("magic = true\n")
         with self.assertRaises(ValueError):load(self.cfg)
+
+    def test_wrong_types_are_configuration_errors(self):
+        cases = (
+            ('root = "site"', 'root = 1'),
+            ('authority = "example.ql:443"', 'authority = 1'),
+            ('service = "test/site"', 'service = false'),
+            ('scope_id = "' + '0' * 64 + '"', 'scope_id = 42'),
+        )
+        for old, new in cases:
+            with self.subTest(new=new):
+                self.write()
+                self.cfg.write_text(self.cfg.read_text().replace(old, new))
+                with self.assertRaises(ValueError):
+                    load(self.cfg)
+
+    def test_invalid_index_lists_are_rejected(self):
+        for value in ('"index.html"', '[""]', '["index.html", "index.html"]', '["a\\u0000b"]'):
+            with self.subTest(value=value):
+                self.write()
+                with self.cfg.open("a") as f:
+                    f.write("index = " + value + "\n")
+                with self.assertRaises(ValueError):
+                    load(self.cfg)
+
+    def test_sections_must_be_tables(self):
+        for prefix in ('handlers = []\n', 'handlers = false\n'):
+            with self.subTest(prefix=prefix):
+                self.write()
+                self.cfg.write_text(prefix + self.cfg.read_text())
+                with self.assertRaises(ValueError):
+                    load(self.cfg)
+
+    def test_handler_routes_are_canonical(self):
+        for route in ('/cgi-bin/', '//cgi-bin', '/cgi%2Fbin', '/.private', '/cgi?x=1'):
+            with self.subTest(route=route):
+                self.write()
+                with self.cfg.open("a") as f:
+                    f.write(f'\n[handlers]\ncgi_dir = "{route}"\n')
+                with self.assertRaises(ValueError):
+                    load(self.cfg)
+
+    def test_hybrid_suite_is_default_and_no_implicit_downgrade(self):
+        self.write()
+        self.assertEqual(load(self.cfg).crypto_suite, 2)
+        for value in ('true', '0', '3', '"2"'):
+            self.write()
+            with self.cfg.open("a") as f:
+                f.write(f'crypto_suite = {value}\n')
+            with self.assertRaises(ValueError):
+                load(self.cfg)
+
+    def test_bound_configuration_is_passed_to_profile(self):
+        self.write()
+        with self.cfg.open("a") as f:
+            f.write('max_active_requests = 2\nrequest_timeout_seconds = 4.5\n')
+        result = load(self.cfg)
+        self.assertEqual(result.profile.max_active, 2)
+        self.assertEqual(result.profile.deadline_ms, 4500)
+
+    def test_node_app_requires_runtime_and_stays_outside_webroot(self):
+        executable = self.root / "node"
+        executable.write_text("#!/bin/sh\nexit 0\n")
+        executable.chmod(0o700)
+        (self.root / "app.mjs").write_text("export default () => 'ok';\n")
+        (self.root / "site" / "app.mjs").write_text("secret application source\n")
+        for settings in ('node_app = "app.mjs"', 'node = "node"',
+                         'node = "node"\nnode_app = "site/app.mjs"'):
+            self.write()
+            with self.cfg.open("a") as f:
+                f.write('\n[handlers]\n' + settings + '\n')
+            with self.assertRaises(ValueError):
+                load(self.cfg)
+
+    def test_explicit_node_configuration(self):
+        executable = self.root / "node"
+        executable.write_text("#!/bin/sh\nexit 0\n")
+        executable.chmod(0o700)
+        (self.root / "app.mjs").write_text("export default () => 'ok';\n")
+        self.write()
+        with self.cfg.open("a") as f:
+            f.write('\n[handlers]\nnode = "node"\nnode_app = "app.mjs"\nnode_route = "/api"\ntimeout_seconds = 2\n')
+        result = load(self.cfg)
+        self.assertEqual(result.node, executable)
+        self.assertEqual(result.node_route, "/api")
+        self.assertEqual(result.handler_timeout, 2.0)

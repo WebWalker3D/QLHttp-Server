@@ -1,14 +1,27 @@
-# Quantum Content Server milestones
+# Quantum Content Server roadmap
 
-| Milestone | What must work | Status |
-|---|---|---|
-| **0.1 foundation** | CPAL project, QLH1 reference frames, QLS6 pinned-peer loopback, static site, opt-in CGI/PHP-CGI, regression tests and docs. | Implemented as pre-alpha |
-| **0.2 QLHttp contract** | Canonical QLH1 conformance including receipts, cancellation, bounded QSH6, independent Rust/Python fixtures and verified interop against Quantum Leap. | Planned |
-| **0.3 website semantics** | Multi-client listener, normal forms/cookies/redirects, streaming, range requests, uploads, quotas and app error behavior. | Planned |
-| **0.4 bundled PHP** | Reproducible stand-alone Linux package containing PHP-CGI plus common extensions and third-party licenses. Validate PHP frameworks without PHP-FPM installation. | Planned |
-| **0.5 app runtimes** | Optional bundled JS and WASI runtimes, CGI process pools, reliable logging, metrics, secure admin controls. | Planned |
-| **1.0 qualification** | Public site identity model, Feather ql://, real WAN tests, external audit, production documentation. | Not started |
+## Delivered in 0.2.0 alpha
 
-Maintain two separate truths: **the HTTP-like protocol is a QLHttp design**, while **PHP/CGI/etc are site execution technologies**. The first cannot make every interpreter appear automatically, and a bundled interpreter cannot make an arbitrary site independent of its database or custom extensions.
+- Bounded QLH1 RAW requests and responses, body verification, uploads, reusable client sessions, receipts, drain and cancellation controls.
+- Current pinned Quantum Leap 6.2.3 dependency and explicit hybrid suite 2 by default.
+- Static cache validators/preconditions, correct HEAD handling and single byte ranges.
+- PHP-CGI directory indexes, forms, multipart uploads, sessions, cookies, redirects and optional front-controller routing.
+- Node application modules with async responses, binary bodies and repeated headers.
+- Safe descriptor-based static/CGI access, process cleanup, input/output/deadline limits and completed-body reclamation.
+- Strict configuration, generated development identities, recoverable listener errors, installed-runtime diagnostics and integrity-checked Linux bundle builds.
 
-Build the smallest verifiable deployment first; don't copy Nginx internals merely to claim a fork.
+## Remaining acceptance work
+
+| Area | Next concrete gate |
+|---|---|
+| Public hosting | Upstream QLS6 multi-association listener and public origin/admission model with authenticated server identity; no bypass of pin verification |
+| Browser integration | Feather native `ql://` URL, origin, certificate/pin UX, navigation, subresources, cookies and download semantics |
+| QLH1 standardization | Freeze the upstream specification and test independent Rust/Python implementations against shared, independently reviewed vectors |
+| Larger/streaming content | Negotiate representation streaming and larger limits upstream, including backpressure, cancellation, partial integrity and range behavior |
+| Concurrent application execution | Bounded worker pool that keeps transport polling responsive, with cancellation/isolation and application compatibility tests |
+| PHP applications | Qualify real framework/WordPress install, login, updates, permalinks and uploads with the explicitly declared database and extension set |
+| Node frameworks | Persistent application adapter and lifecycle supervision for Express/Next-style servers, distinct from the per-request module API |
+| More runtimes | Explicit Python/Ruby/Perl/WASI bundles with license/provenance inventory and clean-host tests |
+| Release qualification | Supported-platform CI artifacts, third-party dependency/source compliance review, external security review, WAN/fault/load tests and operational guidance |
+
+The 0.1 roadmap described several features as planned. Their implemented portions now live together in 0.2.0; version numbers do not imply that every original milestone gate is complete. In particular, an implemented QCS profile cannot freeze an upstream protocol, and a packaged runtime does not establish compatibility with every application or database.

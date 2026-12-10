@@ -1,133 +1,155 @@
 # Quantum Content Server (QCS)
 
-**QLHttp-native, post-quantum website hosting for the [Quantum Leap](https://github.com/WebWalker3D/Quantum-Leap) networking ecosystem.**
+**Website hosting over [Quantum Leap](https://github.com/WebWalker3D/Quantum-Leap), with static files, PHP, CGI and server-side JavaScript.**
 
 [![License: CPAL-1.0](https://img.shields.io/badge/license-CPAL--1.0-blue)](LICENSE)
 [![QCS tests](https://github.com/WebWalker3D/QLHttp-Server/actions/workflows/tests.yml/badge.svg)](https://github.com/WebWalker3D/QLHttp-Server/actions/workflows/tests.yml)
-![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
+![Status: alpha](https://img.shields.io/badge/status-0.2.0%20alpha-orange)
 
-**Quantum Content Server** is the official project name; the repository slug remains **QLHttp-Server**.
+**Quantum Content Server** is the project name; **QLHttp-Server** is the repository name. QCS serves QLH1 application messages over authenticated QLS6 sessions. Quantum Leap provides encrypted transport, retransmission and stream flow control; QCS supplies routing, file serving and application execution.
 
-QCS is a dedicated **Quantum Leap content server**, not a fork of Nginx and not an HTTP-over-TCP listener. Its goal is to serve conventional sites over Quantum Leap's encrypted, authenticated, multiplexed QLS6 transport—eventually from one standalone distribution, with no separately installed Nginx, Apache or PHP-FPM service.
+> **Current status: 0.2.0 alpha, for explicitly trusted peers.** QCS includes verified request uploads, reusable client sessions, bounded exchanges, static caching and byte ranges, PHP-CGI/CGI execution, and a Node application handler. The Linux bundle builder packages QCS, Python, Quantum Leap, PHP-CGI, Node, selected PHP extensions and their shared libraries together. Public-client admission and Feather's native `ql://` support remain external integration work. QLH1 is an upstream draft; this release implements the documented [QCS RAW profile](docs/QLH1_PROFILE.md). Public production hosting has not been qualified.
 
-> **Current status: 0.1.0 pre-alpha foundation.** Static resources and a restricted QLH1 server/client implementation are included. CGI and PHP-CGI adapters are opt-in. **PHP itself is not yet bundled**, server-side Node.js is not implemented, QLH1 is not yet an upstream frozen standard, and Feather's ql:// integration is future work. Do not treat this as a public production web server.
+## What works
 
-## What it does today
-
-| Site technology | Current implementation | Additional work |
+| Capability | Implementation in 0.2.0 | Boundary |
 |---|---|---|
-| HTML, CSS, browser JavaScript | Serves static assets from a configured document root; browser executes JS | Native browser QLHttp support |
-| Images, JSON, fonts, SVG, WASM files | Static MIME serving with hashes, ETags and Last-Modified | Streaming/Range for larger assets |
-| QLHttp requests | Canonical QLH1 RAW frames over pinned QLS6 sessions | Full QLH1 conformance, Rust client and multiplexed HTTP semantics |
-| PHP | Opt-in per-request PHP-CGI integration without PHP-FPM | Bundle PHP interpreter, common extensions and shared libraries |
-| CGI, compiled Rust/C apps | Opt-in executable CGI route | Containerized/sandboxed worker pools |
-| Python, Perl, Ruby CGI | Explicitly supplied interpreter or executable | Optional runtimes bundled in self-contained packages |
-| Server-side JS / Node | Not implemented | Bundled JS engine and compatibility APIs |
-| Executable WASM/WASI | Not implemented; .wasm files can be served | Sandboxed WASI runtime |
-| Public ql:// sites | Not implemented | Public server identity, discovery, Feather integration |
+| HTML, CSS, browser JavaScript, images, fonts, WASM assets | Static serving with MIME types, SHA-256 ETags, Last-Modified, conditional requests and single byte ranges | Entire selected file must fit the configured body cap |
+| PHP sites | PHP-CGI without PHP-FPM; forms, multipart bodies, cookies, sessions, redirects, directory indexes and optional front-controller fallback | Applications still need their required extensions, database and other services |
+| Server-side JavaScript | Real Node process executing an explicit async application module; binary responses and repeated cookies | Fresh process per request; persistent Express/Next servers need a separate adapter |
+| CGI and compiled Rust/C applications | Explicit CGI directory; bounded input/output and execution time | Interpreter-based CGI needs its interpreter; workers use the server's OS identity |
+| QLHttp requests | GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS through the reference client; verified bodies and ordered headers | RAW, known-length representations; no WebSocket/SSE or unbounded streaming |
+| Session reliability | Reusable client; exchange receipts, drain and cancellation handling; deadlines and buffer/active-request limits | One pinned peer and one authenticated association at a time |
+| Cryptography | Explicit **X25519 + ML-KEM-768 suite 2** using pinned Quantum Leap 6.2.3 and ML-DSA-65 identities | Legacy suite 1 is an explicit configuration choice; no automatic downgrade |
+| Standalone Linux packaging | Frozen Python application plus PHP/Node executables, library closure, notices and SHA-256 manifest | Build and qualify for the target Linux/glibc platform; source installation is a separate option |
 
-**Why QLHttp?** QCS delegates cryptographic trust, retransmission, flow control and pacing to [Quantum Leap's QLS6 session engine](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/SESSION_V6.md). The site layer handles request routing and actual content generation. There is no accidental HTTP/1.1/2/3 wire compatibility or automatic downgrade.
+A normal browser cannot open QCS yet. Use `qcs fetch` or the Python client until Feather supplies a native QLH1 integration. QCS does not expose an HTTP-over-TCP listener or silently downgrade to HTTP.
 
-## Architecture
+## Quick start
 
-~~~text
-Future Feather ql://       QCS fetch reference client
-        |                         |
-        +------ QLH1 frames ------+
-                     |
-            Quantum Leap QLS6
-        pinned post-quantum identities
-           encryption + streams
-                     |
-          QUANTUM CONTENT SERVER
-              /             \
-       static web root     CGI workers
-       HTML/CSS/JS/etc     PHP-CGI / binaries
-~~~
+### Source installation
 
-**Security boundary:** Current QLS6 requires each server to pin exactly one authorized peer, and QCS serves one authenticated association at a time. Public anonymous web clients cannot connect yet. A proper public site-identity and admission model is required, not a shortcut that disables verification.
+Requires Linux, Python 3.11+ and Git during installation. The package declares an immutable Quantum Leap dependency; a separate sibling checkout is no longer required.
 
-See [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), and [development roadmap](docs/ROADMAP.md).
-
-## Quick start: known-peer development
-
-Requires **Linux/POSIX**, **Python 3.11+**, and **Quantum Leap 6.2.0**. Production standalone packaging is future work. From a directory containing two sibling checkouts:
-
-~~~sh
-git clone https://github.com/WebWalker3D/Quantum-Leap.git
+```sh
 git clone https://github.com/WebWalker3D/QLHttp-Server.git
+cd QLHttp-Server
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install ./Quantum-Leap ./QLHttp-Server
+python -m pip install .
 qcs --version
-~~~
+qcs self-test
+```
 
-Create two separate QL identities (example only; keep private seeds private):
+Create a working local site, two distinct ML-DSA identities, and paired server/client configuration files:
 
-~~~sh
-mkdir -m 700 QLHttp-Server/identities
-quantum-leap keygen --private QLHttp-Server/identities/server.key --public QLHttp-Server/identities/server.pub
-quantum-leap keygen --private QLHttp-Server/identities/client.key --public QLHttp-Server/identities/client.pub
-quantum-leap fingerprint --public QLHttp-Server/identities/server.pub
-quantum-leap fingerprint --public QLHttp-Server/identities/client.pub
-~~~
+```sh
+qcs init --directory ../qcs-site
+qcs check --config ../qcs-site/server.toml
+qcs serve --config ../qcs-site/server.toml
+```
 
-The supplied example configuration uses the server private key and **client** public pin. Copy it before editing:
+In another terminal using the same environment:
 
-~~~sh
-cd QLHttp-Server
-cp examples/qcs.example.toml examples/server.local.toml
-qcs check --config examples/server.local.toml
-qcs serve --config examples/server.local.toml
-~~~
+```sh
+qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 --path /
+```
 
-For the client, copy the configuration to *examples/client.local.toml*, swap identity to **client.key** and peer to **server.pub**, and leave authority/service/scope identical. In another shell:
+`qcs init` creates a private project directory and owner-only private keys. It refuses to overwrite an existing directory. The two configurations share the same authority, application service, scope and limits, with opposite identity/pin roles. Keep private keys outside the document root.
 
-~~~sh
-qcs fetch --config examples/client.local.toml --host 127.0.0.1 --path /
-~~~
+### Portable distribution
 
-The verified HTML body goes to stdout; status and headers go to stderr. Try the included [example site](examples/site/index.html).
+The [bundle build instructions](docs/STANDALONE_RUNTIME.md) produce an unpackable Linux directory. Its `bin/qcs` uses packaged Python, Quantum Leap, PHP-CGI and Node; the target machine does not need separately installed application runtimes or a PHP-FPM service.
 
-**Limits:** This prototype uses known-length bodies (8 MiB default), RAW QLH1 representation, basic GET/HEAD client methods, strict origin-form paths and an explicitly trusted peer. A common desktop browser cannot speak QLHttp yet.
+```sh
+./bin/qcs verify-bundle
+./bin/qcs self-test
+./bin/qcs init --directory ../my-site
+./bin/qcs serve --config ../my-site/server.toml
+```
 
-## PHP without a PHP-FPM service
+When run from a bundle, `init` configures its PHP runtime automatically. Configure a Node application and route explicitly. The integrity manifest detects changes relative to that manifest; an independently trusted archive checksum or signature is needed to authenticate the publisher.
 
-QCS uses an opt-in CGI adapter that can launch an explicitly selected **PHP-CGI** executable. There is no FastCGI daemon to install or keep running. In development, set the executable path:
+## Requests, uploads and caching
 
-~~~toml
+The response body is verified before it is written to stdout or a new `--output` file. Status and headers go to stderr as JSON. Headers remain an ordered list so multiple `Set-Cookie` values are preserved.
+
+```sh
+# Metadata only
+qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 --path / --head
+
+# Single byte range
+qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 \
+  --path /image.png --header 'range: bytes=0-1023' --output image-prefix.bin
+
+# A form submission; --data defaults the method to POST
+qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 \
+  --path /hello.php --header 'content-type: application/x-www-form-urlencoded' \
+  --data 'name=Blaine'
+
+# An explicit method and bounded file upload
+qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 \
+  --path /api/upload --method PUT --data-file payload.bin
+```
+
+The default body cap is **8 MiB**, configurable up to **16 MiB**. Range requests currently select from a file within that cap; they do not bypass it. Request bodies must be fully verified before an application runs. Application-level idempotency is still necessary when retrying a state-changing operation after a lost response.
+
+## PHP, Node and CGI configuration
+
+Paths in TOML are relative to the configuration file. Runtime binaries, PHP configuration and the Node application must be outside the static document root.
+
+```toml
 [handlers]
-php_cgi = "../runtimes/php/bin/php-cgi"
-cgi_dir = "/cgi-bin"
-~~~
+php_cgi = "../qcs-bundle/runtimes/php/bin/php-cgi"
+php_ini = "../qcs-bundle/runtimes/php/php.ini"
+# php_front_controller = "/index.php"
+# cgi_dir = "/cgi-bin"
+node = "../qcs-bundle/runtimes/node/bin/node"
+node_app = "app.mjs"
+node_route = "/api"
+timeout_seconds = 5
+```
 
-QCS **does not ship the PHP runtime yet**. A final portable distribution must bundle the interpreter, extensions, shared dependencies, licenses and validation on a clean host. If PHP is disabled, .php/.cgi and other sensitive source files are never exposed as static downloads.
+A Node application exports a function:
 
-CGI workers currently run under the server process's OS identity; use a dedicated restricted user and read-only content root. The current worker is not an independent sandbox. See [security documentation](docs/SECURITY.md).
+```js
+export default async function handler(request) {
+  return {
+    status: 200,
+    headers: [["content-type", "application/json"]],
+    body: JSON.stringify({ method: request.method, path: request.path })
+  };
+}
+```
 
-A typical PHP application may still need a database, specific extensions or external services. “No separately installed web stack” is a packaging goal, not a promise that all third-party application dependencies disappear.
+PHP can serve `/index.php` and directory indexes, with missing-path fallback enabled by `php_front_controller`. The adapter preserves the original URL and query for application routing. It loads only the explicit PHP configuration; ambient host `php.ini` scanning is disabled.
 
-## Development and tests
+See [application configuration and examples](docs/APPLICATIONS.md) for PHP, Node, CGI, extension and routing details. A MySQL-compatible database is **not included**. PHP compatibility alone is not a WordPress deployment qualification.
 
-~~~sh
+## Reliability and safety
+
+The 0.2.0 overhaul fixes source disclosure through directory indexes and backups, blocking FIFO opens, stale cache comparisons, incorrect HEAD responses, lost/reordered cookies, CGI redirect handling, leaked worker descendants, unbounded retained exchange bodies, ignored active-request limits, and final-response truncation during session shutdown.
+
+QCS rejects hidden paths, symlinks, protected source/config files, malformed protocol metadata, oversized bodies and noncanonical framing. A rejected authenticated session is logged and the listener accepts the next session. Completed body buffers are released instead of accumulating for the session's lifetime.
+
+These controls do not constitute a process sandbox. Applications run under the server's OS identity. Deploy with an appropriate restricted account or container. Network cancellation cannot undo application side effects, and a running synchronous handler completes or reaches its worker timeout before the server can process another event.
+
+Read [security boundaries](docs/SECURITY.md), [architecture](docs/ARCHITECTURE.md), and the [remaining roadmap](docs/ROADMAP.md).
+
+## Development and verification
+
+```sh
 python -m unittest discover -s tests -v
-python -m qcs --version
-~~~
+qcs self-test --php-cgi /path/to/php-cgi --node /path/to/node
+python -m build
+```
 
-GitHub Actions installs a fixed revision of Quantum Leap, tests the pinned QL session loopback, protocol validation, filesystem safety, CGI adapters and Python package. This project intentionally has its **own** CI and release lifecycle.
+Set `QCS_PHP_CGI` when running the tests to execute real PHP integration fixtures. Node tests use the available `node` executable. CI runs Python 3.11–3.13, tests real PHP-CGI and Node, verifies hybrid QLS6 loopback, builds the Python package, and compiles pinned upstream PHP with embedded timezone data for the portable distribution. It smoke-tests that distribution in a clean OS container.
 
-## Planned
+The regression suite covers static and dynamic content, configuration/file boundaries, protocol framing, flow limits, memory release, timeout/cancel/drain behavior, real PHP forms/uploads/sessions/timezones, real Node handlers, and bundle integrity. The operator `self-test` verifies static, HEAD, ranges, caching and selected runtimes across actual encrypted loopback sessions.
 
-1. Freeze QLH1 conformance with Quantum Leap V6.2.1/V7, including independent Rust/Python interoperability.
-2. Complete real-world web semantics: multiple clients, streaming, uploads, range requests, cookies, redirects and state-changing safety.
-3. Build a fully self-contained **QCS + bundled PHP** Linux distribution, **without PHP-FPM**.
-4. Add optional JavaScript, WASI and language-runtime bundles with isolation and a framework compatibility corpus.
-5. Qualify a public site identity model and Feather's ql:// integration before claiming public hosting.
+## License and attribution
 
-Read the [standalone runtime packaging contract](docs/STANDALONE_RUNTIME.md) for the planned no-extra-installation PHP/JS bundles. Read [ROADMAP.md](docs/ROADMAP.md) for exit criteria and the [QLHttp draft](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/QLHTTP_DRAFT.md) for the intended wire protocol.
+QCS remains under the **Common Public Attribution License Version 1.0 (CPAL-1.0)**. Original developer: **Blaine Bouvier**. See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md). Packaged third-party runtimes and libraries retain their own licenses; their inclusion does not relicense them under CPAL.
 
-## License
-
-**Common Public Attribution License Version 1.0 (CPAL-1.0)**—the same license as Quantum Leap, **not MIT**. Original developer: Blaine Bouvier. Read [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md).
-
-[Suggested repository About description and GitHub search topics](docs/REPOSITORY_PROFILE.md).
+[Repository description and topics](docs/REPOSITORY_PROFILE.md).
