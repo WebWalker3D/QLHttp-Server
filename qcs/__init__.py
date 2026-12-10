@@ -12,4 +12,4 @@
 # Contributor: none designated in this notice.
 
 """Quantum Content Server: QL-native site serving and a QLH1 reference implementation."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"

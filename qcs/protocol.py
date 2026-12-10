@@ -118,8 +118,15 @@ class Profile:
     max_active: int = 4
     deadline_ms: int = 30_000
     def __post_init__(self):
-        authority=self.authority.encode("ascii")
-        service=self.service.encode("ascii")
+        if (not isinstance(self.authority,str) or not isinstance(self.service,str) or
+            type(self.scope_id) is not bytes or len(self.scope_id)!=32 or
+            any(type(value) is not int for value in (self.max_active,self.max_body,self.deadline_ms))):
+            raise ProtocolError("invalid profile types")
+        try:
+            authority=self.authority.encode("ascii")
+            service=self.service.encode("ascii")
+        except UnicodeError as error:
+            raise ProtocolError("non-ASCII authority or service") from error
         if not AUTHORITY.fullmatch(authority):
             raise ProtocolError("invalid canonical authority")
         host,port=authority.rsplit(b":",1)
@@ -178,11 +185,17 @@ def fields_encode(fields: tuple[tuple[str,str],...], *, response=False) -> bytes
     out=bytearray(struct.pack("!H",len(fields)))
     previous=None
     for name,value in fields:
+        if not isinstance(name,str) or not isinstance(value,str):
+            raise ProtocolError("fields must contain text")
         try: nb=name.encode("ascii"); vb=value.encode("ascii")
         except UnicodeError as e: raise ProtocolError("non-ASCII field") from e
         if (not FIELD_NAME.fullmatch(nb) or len(nb)>64 or name in FORBIDDEN or
             len(vb)>8192 or vb.strip(b" ")!=vb or any(b<32 or b>126 for b in vb)):
             raise ProtocolError("invalid field")
+        if name in ("content-encoding","accept-encoding") and value!="identity":
+            raise ProtocolError("only identity content coding is supported")
+        if name=="content-length" and not re.fullmatch(r"0|[1-9][0-9]{0,19}",value):
+            raise ProtocolError("noncanonical content-length")
         if previous is not None and (nb<previous or nb==previous and not(response and name=="set-cookie")):
             raise ProtocolError("field names not canonical")
         previous=nb
@@ -202,13 +215,18 @@ def fields_decode(data:bytes,at:int,*,response=False) -> tuple[tuple[tuple[str,s
         length=struct.unpack_from("!H",data,at)[0];at+=2
         if length>8192 or at+length>len(data): raise ProtocolError("invalid field length")
         value=data[at:at+length];at+=length
-        result.append((name.decode("ascii","strict"),value.decode("ascii","strict")))
+        try:
+            result.append((name.decode("ascii","strict"),value.decode("ascii","strict")))
+        except UnicodeError as error:
+            raise ProtocolError("non-ASCII field") from error
     if fields_encode(tuple(result),response=response)!=data[start:at]:
         raise ProtocolError("noncanonical fields")
     return tuple(result),at
 
 def target_decode(value: bytes) -> tuple[str,str]:
-    if len(value)>8192 or not value.startswith(b"/") or b"#" in value or b"\\" in value:
+    if value==b"*":
+        return "*",""
+    if len(value)>8192 or not value.startswith(b"/") or value.startswith(b"//") or b"#" in value or b"\\" in value:
         raise ProtocolError("invalid origin-form target")
     if any(b<33 or b>126 for b in value): raise ProtocolError("non-ASCII target")
     path,_,query=value.partition(b"?")
@@ -217,11 +235,13 @@ def target_decode(value: bytes) -> tuple[str,str]:
         if i+2>=len(path) or path[i+1] not in HEX or path[i+2] not in HEX:
             raise ProtocolError("noncanonical percent escape")
         c=int(path[i+1:i+3],16)
-        if c in (0,10,13,47,92) or c in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~":
+        if c<32 or c==127 or c in (47,92) or c in b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~":
             raise ProtocolError("encoded delimiter or unreserved character")
     for piece in query.split(b"%")[1:]:
         if len(piece)<2 or piece[0] not in HEX or piece[1] not in HEX:
             raise ProtocolError("bad query escape")
+        if int(piece[:2],16) in (0,10,13):
+            raise ProtocolError("encoded query control")
     try: decoded=unquote_to_bytes(path).decode("utf-8","strict")
     except UnicodeError as e: raise ProtocolError("bad path UTF-8") from e
     if any(seg in (".","..") for seg in decoded.split("/")):
@@ -229,6 +249,8 @@ def target_decode(value: bytes) -> tuple[str,str]:
     return decoded,query.decode("ascii")
 
 def body_decl(data:bytes) -> bytes:
+    if type(data) is not bytes or len(data)>MAX_LOGICAL:
+        raise ProtocolError("invalid RAW body")
     return BODY.pack(0,len(data),len(data),sha(data),0,ABSENT)
 
 def parse_body(data:bytes,at:int):
@@ -236,6 +258,8 @@ def parse_body(data:bytes,at:int):
     enc,logical,encoded,digest,basis_len,basis_hash=BODY.unpack_from(data,at)
     if (enc!=0 or logical!=encoded or logical>MAX_LOGICAL or basis_len or basis_hash!=ABSENT):
         raise ProtocolError("only bounded RAW bodies supported by this QLH1 subset")
+    if logical==0 and digest!=EMPTY_HASH:
+        raise ProtocolError("invalid empty-body hash")
     return (logical,digest),at+BODY.size
 
 @dataclass(frozen=True)
@@ -249,6 +273,7 @@ class Request:
     digest:bytes
     fields:tuple[tuple[str,str],...]
     head_hash:bytes
+    target:str=""
 
 def request_head(method:str,target:str,body:bytes=b"",fields:tuple=(),exchange_id:bytes|None=None,deadline_ms:int=30000)->bytes:
     exchange_id=os.urandom(16) if exchange_id is None else exchange_id
@@ -258,10 +283,14 @@ def request_head(method:str,target:str,body:bytes=b"",fields:tuple=(),exchange_i
     if not re.fullmatch(rb"[A-Z]{1,16}",name) or len(path)>8192:
         raise ProtocolError("invalid method or target")
     target_decode(path)
+    if target=="*" and method!="OPTIONS":
+        raise ProtocolError("asterisk target is only valid for OPTIONS")
     if method in ("GET","HEAD","DELETE","OPTIONS") and body:
         raise ProtocolError("method cannot have request body")
+    if "content-length" in dict(fields) and dict(fields)["content-length"]!=str(len(body)):
+        raise ProtocolError("mismatched content-length")
     return frame(REQUEST_HEAD,exchange_id+_lp8(name)+_lp16(path)+struct.pack("!I",deadline_ms)+
-                 body_decl(body)+b"\0"+struct.pack("!Q",0)+ABSENT+fields_encode(tuple(sorted(fields))))
+                 body_decl(body)+b"\0"+struct.pack("!Q",0)+ABSENT+fields_encode(tuple(sorted(fields,key=lambda item:item[0]))))
 
 def parse_request(head:Frame,profile:Profile)->Request:
     if head.kind!=REQUEST_HEAD or len(head.payload)<16+1+2+4+BODY.size+1+8+32+2:
@@ -285,20 +314,32 @@ def parse_request(head:Frame,profile:Profile)->Request:
         raise ProtocolError("invalid body limit/deadline")
     p,q=target_decode(target)
     m=method.decode("ascii")
+    if p=="*" and m!="OPTIONS":
+        raise ProtocolError("asterisk target is only valid for OPTIONS")
     if m in ("GET","HEAD","DELETE","OPTIONS") and length:
         raise ProtocolError("body not allowed")
     values=dict(fields)
     if "content-length" in values and values["content-length"]!=str(length):
         raise ProtocolError("mismatched content-length")
-    return Request(exchange_id,m,p,q,deadline,length,digest,fields,sha(head.raw))
+    return Request(exchange_id,m,p,q,deadline,length,digest,fields,sha(head.raw),target.decode("ascii"))
+
+def _response_contract(req:Request,status:int,length:int,fields:tuple,disposition:int):
+    if type(status) is not int or not 200<=status<=599 or disposition not in (0,1):
+        raise ProtocolError("invalid response status")
+    if disposition==0 and (status<400 or length):
+        raise ProtocolError("invalid not-dispatched response")
+    if (req.method=="HEAD" or status in (204,205,304)) and length:
+        raise ProtocolError("body forbidden for this response")
+    value=dict(fields).get("content-length")
+    if status==204 and value is not None:
+        raise ProtocolError("content-length forbidden on 204")
+    if value is not None and req.method!="HEAD" and status!=304 and value!=str(length):
+        raise ProtocolError("mismatched response content-length")
 
 def response_head(req:Request,status:int,body:bytes,fields:tuple[tuple[str,str],...],disposition:int=1)->bytes:
-    if not 200<=status<=599 or disposition not in (0,1):
-        raise ProtocolError("bad response status")
-    if disposition==0 and (status<400 or body):
-        raise ProtocolError("invalid not-dispatched response")
+    _response_contract(req,status,len(body),fields,disposition)
     return frame(RESPONSE_HEAD,req.exchange_id+req.head_hash+struct.pack("!HB",status,disposition)+
-                 body_decl(body)+fields_encode(tuple(sorted(fields)),response=True))
+                 body_decl(body)+fields_encode(tuple(sorted(fields,key=lambda item:item[0])),response=True))
 
 def parse_response(head:Frame,req:Request)->tuple[int,int,int,bytes,tuple]:
     if head.kind!=RESPONSE_HEAD or len(head.payload)<16+32+3+BODY.size+2:
@@ -313,6 +354,7 @@ def parse_response(head:Frame,req:Request)->tuple[int,int,int,bytes,tuple]:
     fields,at=fields_decode(p,at,response=True)
     if at!=len(p):
         raise ProtocolError("trailing response bytes")
+    _response_contract(req,status,length,fields,disposition)
     return status,disposition,length,digest,fields
 
 def end(head_hash:bytes,body:bytes)->bytes:
@@ -323,6 +365,79 @@ def verify_end(payload:bytes,head_hash:bytes,body:bytes):
         raise ProtocolError("END does not match verified body")
 
 def ready(stream:int,exchange:bytes,direction:int,head_hash:bytes)->bytes:
-    if len(exchange)!=16 or len(head_hash)!=32 or direction not in(0,1):
-        raise ProtocolError("bad BODY_READY")
-    return frame(BODY_READY,struct.pack("!Q",stream)+exchange+bytes([direction])+head_hash)
+    return _control_frame(BODY_READY,stream,exchange+bytes([direction])+head_hash)
+
+
+@dataclass(frozen=True)
+class Control:
+    kind:int
+    stream:int
+    exchange_id:bytes=b""
+    head_hash:bytes=b""
+    response_hash:bytes=b""
+    direction:int=0
+    code:int=0
+    disposition:int=0
+
+
+def parse_control(message:Frame)->Control:
+    """Validate every control byte before the caller correlates its reference."""
+    sizes={BODY_READY:57,ERROR:60,CANCEL:58,CANCEL_RESULT:57,RECEIVED:88,DRAIN:10}
+    kind,data=message.kind,message.payload
+    if kind not in sizes or len(data)!=sizes[kind]:
+        raise ProtocolError("invalid control layout")
+    stream=int.from_bytes(data[:8],"big")
+    if kind==DRAIN:
+        code=int.from_bytes(data[8:],"big")
+        if stream!=0 and not (3<=stream<=255 and stream%2) or code not in (0,3,9):
+            raise ProtocolError("invalid DRAIN")
+        return Control(kind,stream,code=code)
+    if not (3<=stream<=255 and stream%2) or not any(data[8:24]):
+        raise ProtocolError("invalid control reference")
+    exchange=data[8:24]
+    if kind in (BODY_READY,ERROR):
+        direction=data[24]
+        if direction not in (0,1):raise ProtocolError("invalid body direction")
+        code=int.from_bytes(data[57:59],"big") if kind==ERROR else 0
+        disposition=data[59] if kind==ERROR else 0
+        if kind==ERROR and (not 1<=code<=11 or disposition not in (0,1,2)):
+            raise ProtocolError("invalid ERROR code or disposition")
+        return Control(kind,stream,exchange,data[25:57],direction=direction,code=code,disposition=disposition)
+    head_hash=data[24:56]
+    if kind==RECEIVED:
+        return Control(kind,stream,exchange,head_hash,data[56:88])
+    if kind==CANCEL:
+        code=int.from_bytes(data[56:58],"big")
+        if code not in (3,4):raise ProtocolError("invalid cancellation reason")
+        return Control(kind,stream,exchange,head_hash,code=code)
+    state=data[56]
+    if state not in (0,1,2,3):raise ProtocolError("invalid cancellation state")
+    return Control(kind,stream,exchange,head_hash,disposition=state)
+
+
+def _control_frame(kind:int,stream:int,tail:bytes)->bytes:
+    if type(stream) is not int or not 0<=stream<=255:
+        raise ProtocolError("invalid control stream")
+    raw=frame(kind,struct.pack("!Q",stream)+tail)
+    parse_control(Frame(kind,raw[HEADER.size:],raw))
+    return raw
+
+
+def received(stream:int,exchange:bytes,request_hash:bytes,response_hash:bytes)->bytes:
+    return _control_frame(RECEIVED,stream,exchange+request_hash+response_hash)
+
+
+def error(stream:int,exchange:bytes,direction:int,head_hash:bytes,code:int,disposition:int)->bytes:
+    return _control_frame(ERROR,stream,exchange+bytes([direction])+head_hash+struct.pack("!HB",code,disposition))
+
+
+def cancel(stream:int,exchange:bytes,head_hash:bytes,reason:int=4)->bytes:
+    return _control_frame(CANCEL,stream,exchange+head_hash+struct.pack("!H",reason))
+
+
+def cancel_result(stream:int,exchange:bytes,head_hash:bytes,state:int)->bytes:
+    return _control_frame(CANCEL_RESULT,stream,exchange+head_hash+bytes([state]))
+
+
+def drain(last_stream:int,reason:int=0)->bytes:
+    return _control_frame(DRAIN,last_stream,struct.pack("!H",reason))
