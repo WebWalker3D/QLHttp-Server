@@ -30,6 +30,17 @@ class ProtocolTests(unittest.TestCase):
         a.finish()
         a.feed(raw[:10])
         with self.assertRaises(p.ProtocolError):a.finish()
+    def test_maximum_valid_data_frame_reassembles_from_short_records(self):
+        payload=b"x"*65536
+        raw=p.frame(p.DATA,payload)
+        framer=p.Framer()
+        accepted=[]
+        for offset in range(0,len(raw),997):
+            accepted.extend(framer.feed(raw[offset:offset+997]))
+        self.assertEqual(len(accepted),1)
+        self.assertEqual(accepted[0].payload,payload)
+        framer.finish()
+
     def test_bounded_authority(self):
         for authority in ("http://example:443","x:0","example:00080","Example:443","x.ql","x..ql:443","x-.ql:443","[::1]:443"):
             with self.subTest(authority=authority):
