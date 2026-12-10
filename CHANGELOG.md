@@ -20,6 +20,7 @@
 - HEAD error bodies, lost representation lengths, duplicate-cookie loss/reordering and stale Last-Modified comparisons.
 - CGI Location status, missing-script status, malformed worker headers, unsafe environment forwarding, worker timeout status and lingering ordinary descendants.
 - Node CommonJS handler selection and per-chunk memory amplification.
+- Frozen-worker startup after environment sanitization, process-cleanup test races, and PHP dependence on missing host timezone data in portable builds.
 - Invalid response metadata, query control escapes, noncanonical DATA segmentation and unchecked profile types.
 - Completed exchange body retention, ignored active/deadline limits and truncated final flushes.
 - Listener termination after an invalid association, malformed configuration type crashes, oversized/FIFO configuration reads, and partial initialization after a write failure.

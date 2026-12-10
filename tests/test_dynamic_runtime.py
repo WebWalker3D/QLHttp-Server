@@ -14,12 +14,16 @@
 import os
 from pathlib import Path
 import shutil
+import shlex
 import signal
 import tempfile
+import subprocess
+import sys
 import time
 import tracemalloc
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from qcs.handlers import Handlers
 from qcs.protocol import ProtocolError
@@ -138,7 +142,7 @@ class DynamicSemanticsTests(RuntimeFixture):
         def alive():
             try:
                 return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
-            except FileNotFoundError:
+            except (FileNotFoundError, ProcessLookupError):
                 return False
         def cleanup():
             try:
@@ -150,6 +154,35 @@ class DynamicSemanticsTests(RuntimeFixture):
         while alive() and time.monotonic() < deadline:
             time.sleep(0.01)
         self.assertFalse(alive(), "CGI left a live descendant after completing")
+
+    def test_frozen_worker_launches_through_its_trusted_bundle_wrapper(self):
+        bundle = self.base / "bundle with spaces"
+        (bundle / "bin").mkdir(parents=True)
+        (bundle / "lib/qcs").mkdir(parents=True)
+        (bundle / "runtimes/lib").mkdir(parents=True)
+        (bundle / "manifest.json").write_text("{}")
+        core = bundle / "lib/qcs/qcs-core"
+        worker = Path(__import__("qcs.process_worker", fromlist=["__file__"]).__file__).resolve()
+        core.write_text("#!/bin/sh\nset -eu\n[ \"${LD_LIBRARY_PATH:-}\" = " + shlex.quote(str(bundle / "runtimes/lib")) + " ] || exit 127\n[ \"$1\" = __worker__ ] || exit 126\nshift\nexec " + shlex.quote(sys.executable) + " " + shlex.quote(str(worker)) + " \"$@\"\n")
+        core.chmod(0o700)
+        launcher = bundle / "bin/qcs"
+        launcher.write_text("#!/bin/sh\nset -eu\nLD_LIBRARY_PATH=" + shlex.quote(str(bundle / "runtimes/lib")) + "\nexport LD_LIBRARY_PATH\nexec " + shlex.quote(str(core)) + " \"$@\"\n")
+        launcher.chmod(0o700)
+        self.executable("cgi-bin/app.cgi", "#!/bin/sh\nprintf 'Content-Type: text/plain\\n\\nfrozen worker'\n")
+        with mock.patch.object(sys, "frozen", True, create=True), mock.patch.object(sys, "executable", str(core)):
+            output = Handlers(self.site, cgi_dir="/cgi-bin").dispatch(self.request(), b"")
+        self.assertEqual(output.status, 200)
+        self.assertEqual(output.body, b"frozen worker")
+
+    def test_frozen_worker_drops_loader_environment_before_cgi_exec(self):
+        script = self.executable("cgi-bin/app.cgi", "#!/bin/sh\nprintf '%s|%s|%s' \"${LD_LIBRARY_PATH:-clean}\" \"${LD_LIBRARY_PATH_ORIG:-clean}\" \"${_PYI_APPLICATION_HOME_DIR:-clean}\"\n")
+        root = str(Path(__file__).resolve().parents[1])
+        program = "import sys; sys.path.insert(0, " + repr(root) + "); sys.frozen=True; from qcs.process_worker import main; main(sys.argv[1:])"
+        result = subprocess.run([sys.executable, "-c", program, "5", "536870912", str(script)],
+            env={"PATH": "/usr/bin:/bin", "LD_LIBRARY_PATH": "/nonexistent/qcs/lib", "LD_LIBRARY_PATH_ORIG": "/ambient/path", "_PYI_APPLICATION_HOME_DIR": "/qcs/internal"},
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b"clean|clean|clean")
 
 
 @unittest.skipUnless(os.environ.get("QCS_NODE") or shutil.which("node"), "Node runtime unavailable")

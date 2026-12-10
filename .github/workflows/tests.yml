@@ -63,19 +63,27 @@ jobs:
       - name: Install builder inputs
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3.12-venv python3.12-dev binutils \
-            php8.3-cgi php8.3-common php8.3-mysql php8.3-mbstring php8.3-xml \
-            php8.3-curl php8.3-gd php8.3-intl php8.3-zip php8.3-sqlite3
+          sudo apt-get install -y python3.12-venv python3.12-dev binutils build-essential pkg-config \
+            libxml2-dev libsqlite3-dev libssl-dev libcurl4-openssl-dev libonig-dev \
+            libzip-dev libpng-dev libjpeg-dev libfreetype-dev libicu-dev libxslt1-dev \
+            zlib1g-dev libsodium-dev libargon2-dev libwebp-dev
           /usr/bin/python3.12 -m venv /tmp/qcs-build-venv
           /tmp/qcs-build-venv/bin/python -m pip install . "pyinstaller==6.19.0" "pyinstaller-hooks-contrib==2026.11"
+      - name: Build pinned PHP with embedded timezone data
+        run: |
+          /tmp/qcs-build-venv/bin/python scripts/build_php.py \
+            --version 8.4.27 \
+            --sha256 dcf93923b0e38e0d5252b25b796520b5a47761a08b3488b6d0b5d1115764d3f0 \
+            --jobs 2 --output /tmp/qcs-php
       - name: Build portable QCS with PHP and Node
         run: |
           node_path="$(command -v node)"
           curl --fail --location --silent --show-error \
             https://raw.githubusercontent.com/nodejs/node/v24.22.3/LICENSE -o /tmp/qcs-node-LICENSE
           /tmp/qcs-build-venv/bin/python scripts/build_bundle.py \
-            --php-cgi /usr/bin/php-cgi8.3 \
-            --php-extensions /usr/lib/php/20230831 \
+            --php-cgi /tmp/qcs-php/bin/php-cgi \
+            --php-license /tmp/qcs-php/LICENSE \
+            --php-source-manifest /tmp/qcs-php/source.json \
             --node "$node_path" --node-license /tmp/qcs-node-LICENSE \
             --license-dir /usr/share/doc \
             --output dist/quantum-content-server-0.2.0-linux-x86_64
@@ -94,7 +102,7 @@ jobs:
               ! command -v nginx
               ! command -v apache2
               "/opt/qcs bundle/bin/qcs" verify-bundle
-              env -i PATH=/usr/bin:/bin "/opt/qcs bundle/lib/qcs/qcs-core" __worker__ 5 536870912 /bin/echo frozen-worker-ok
+              env -i PATH=/usr/bin:/bin "/opt/qcs bundle/bin/qcs" __worker__ 5 536870912 /bin/echo frozen-worker-ok
               "/opt/qcs bundle/runtimes/php/bin/php-cgi" -v
               "/opt/qcs bundle/runtimes/php/bin/php-cgi" -m
               "/opt/qcs bundle/bin/qcs" self-test

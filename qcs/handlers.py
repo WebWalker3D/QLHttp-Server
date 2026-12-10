@@ -200,8 +200,17 @@ class Handlers:
         preexec_fn's unsafe fork-time callback in multithreaded parent processes.
         """
         wrapper = Path(__file__).with_name("process_worker.py")
-        entry = "__worker__" if getattr(sys, "frozen", False) else str(wrapper)
-        launch = [sys.executable, entry, str(max(1, math.ceil(self.timeout))),
+        launcher, entry = sys.executable, str(wrapper)
+        if getattr(sys, "frozen", False):
+            from .bundle import bundle_root
+            root = bundle_root()
+            if root is None:
+                raise ValueError("frozen worker requires a complete QCS bundle")
+            # The frozen ELF loader itself needs bundled shared libraries before
+            # Python can start. Reuse our trusted launcher after sanitizing the
+            # environment; never copy an ambient LD_LIBRARY_PATH into workers.
+            launcher, entry = str(root / "bin/qcs"), "__worker__"
+        launch = [launcher, entry, str(max(1, math.ceil(self.timeout))),
                   str(memory_limit), *command]
         proc = subprocess.Popen(
             launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

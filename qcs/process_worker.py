@@ -27,7 +27,15 @@ def main(argv=None):
         resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
-    os.execvpe(command[0], command, os.environ)
+    environment = dict(os.environ)
+    if getattr(sys, "frozen", False):
+        # The frozen interpreter has finished loading. Its private loader paths
+        # must not override libraries used by unrelated CGI executables. The
+        # bundled PHP/Node launchers establish their own trusted runtime paths.
+        for name in tuple(environment):
+            if name in {"LD_LIBRARY_PATH", "LD_LIBRARY_PATH_ORIG", "QCS_BUNDLE_ROOT"} or name.startswith("_PYI_"):
+                environment.pop(name)
+    os.execvpe(command[0], command, environment)
 
 
 if __name__ == "__main__":

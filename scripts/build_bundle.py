@@ -41,6 +41,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 if str(REPOSITORY) not in sys.path:
     sys.path.insert(0, str(REPOSITORY))
 from qcs.bundle import verify_bundle, write_manifest
+from scripts.build_php import probe_runtime
 
 GLIBC = frozenset({"libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0",
                    "librt.so.1", "libresolv.so.2", "libutil.so.1", "libanl.so.1"})
@@ -63,6 +64,16 @@ def run(command, **kwargs):
     result = subprocess.run([str(item) for item in command], check=True, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs)
     return result.stdout.strip()
+
+
+def source_package_url(package, version):
+    try:
+        distribution = platform.freedesktop_os_release().get("ID")
+    except OSError:
+        distribution = None
+    if distribution == "ubuntu":
+        return f"https://launchpad.net/ubuntu/+source/{quote(package, safe='')}/{quote(version, safe='')}"
+    return f"https://sources.debian.org/src/{quote(package, safe='')}/{quote(version, safe='')}/"
 
 
 def executable(path, text):
@@ -204,6 +215,24 @@ class Licenses:
             record = {"component": "PyInstaller bootloader", "licenses": self.distribution_licenses["pyinstaller"], "source_url": "https://github.com/pyinstaller/pyinstaller"}
         elif self.deb_root and source.is_relative_to(self.deb_root) and source.relative_to(self.deb_root).as_posix() in self.deb_owners:
             record = self._debian_license(self.deb_owners[source.relative_to(self.deb_root).as_posix()])
+        elif php and self.args.php_license:
+            document = self.copy(Path(self.args.php_license), "php/LICENSE")
+            record = {"component": "PHP", "licenses": [document]}
+            if self.args.php_source_manifest:
+                manifest_path = Path(self.args.php_source_manifest)
+                provenance = json.loads(manifest_path.read_text())
+                if provenance.get("schema") != "qcs-php-source-v1":
+                    raise ValueError("invalid upstream PHP source manifest")
+                record.update({"version": provenance["version"],
+                               "source_url": provenance["url"],
+                               "source_sha256": provenance["sha256"]})
+                self.copy(manifest_path, "php/source.json")
+                notices = manifest_path.parent / "licenses"
+                if notices.is_dir():
+                    for notice in sorted(notices.rglob("*")):
+                        if notice.is_file():
+                            record["licenses"].append(self.copy(notice,
+                                "php/components/" + notice.relative_to(notices).as_posix()))
         elif php:
             candidates = []
             for directory in [*self.license_dirs, Path("/usr/share/doc")]:
@@ -249,7 +278,7 @@ class Licenses:
                 fields = run(["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\t${source:Package}\t${source:Version}", ownership]).split("\t")
                 package, version, source_package, source_version = fields
                 record = self._debian_license({"package": package, "version": version,
-                    "source_url": f"https://sources.debian.org/src/{quote(source_package, safe='')}/{quote(source_version, safe='')}/"})
+                    "source_url": source_package_url(source_package, source_version)})
         self.cache[source] = record
         return record
 
@@ -318,6 +347,11 @@ def build(args):
             raise ValueError(f"runtime is not executable: {program}")
     environment = dict(os.environ)
     environment["LD_LIBRARY_PATH"] = ":".join(str(Path(path).resolve(strict=True)) for path in args.library_path)
+    php_runtime = probe_runtime(php, environment=environment)
+    if args.php_source_manifest:
+        source_manifest = json.loads(Path(args.php_source_manifest).read_text())
+        if source_manifest.get("version") != php_runtime["version"]:
+            raise ValueError("PHP input source manifest version mismatch")
     versions = {"qcs": metadata.version("quantum-content-server"),
                 "quantum_leap": metadata.version("quantum-leap-transport"),
                 "cryptography": metadata.version("cryptography"),
@@ -350,7 +384,9 @@ def build(args):
                         (node, root / "runtimes/node/bin/node.real", {"node": True})]
         if extensions:
             source_files += [(path.resolve(), root / "runtimes/php/extensions" / path.name, {"php": True}) for path in sorted(extensions.glob("*.so"))]
-        dependencies = {}
+        # The PyInstaller bootloader itself can require libz before Python
+        # starts. Include its closure independently of the selected PHP build.
+        dependencies = dict(ldd_dependencies(root / "lib/qcs/qcs-core", environment))
         for source, destination, flags in source_files:
             shutil.copy2(source, destination)
             licenses.record(destination, source, **flags)
@@ -384,7 +420,9 @@ def build(args):
         result = write_manifest(root, {"version": versions["qcs"], "versions": versions,
             "created_utc": datetime.now(timezone.utc).isoformat(), "platform": platform.system().lower() + "-" + platform.machine(),
             "host_abi": {"libc": platform.libc_ver(), "excluded_glibc_libraries": sorted(GLIBC), "shell": "/bin/sh"},
-            "php_extensions_enabled": enabled})
+            "php_extensions_enabled": enabled,
+            "php_builtin_modules": php_runtime["modules"],
+            "php_timezone_database": php_runtime["timezone_database"]})
         verify_bundle(root)
         clean_env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
         run([root / "bin/qcs", "--version"], env=clean_env)
@@ -406,6 +444,8 @@ def main(argv=None):
     parser.add_argument("--node-license", required=True)
     parser.add_argument("--python-license")
     parser.add_argument("--php-extensions")
+    parser.add_argument("--php-license")
+    parser.add_argument("--php-source-manifest")
     parser.add_argument("--library-path", action="append", default=[])
     parser.add_argument("--license-dir", action="append", default=[])
     parser.add_argument("--input-manifest", help="Debian SHA/version manifest next to its .deb inputs")

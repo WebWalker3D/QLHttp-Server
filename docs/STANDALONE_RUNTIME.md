@@ -25,20 +25,27 @@ Keep your site, keys, writable data and configuration **outside this directory**
 
 Build on the oldest Linux/glibc platform you intend to support. Supply trusted executables: the builder runs their version probes and `ldd`; it is not a sandbox for an arbitrary downloaded binary.
 
-A typical Ubuntu 24.04 builder installs Python development/venv packages, PHP 8.3 CGI and the desired extension packages. These are builder inputs; they are not required packages on the target host. Use Node 24.22.3 with its exact upstream LICENSE document.
+The CI build compiles the pinned upstream PHP 8.4.27 source with its embedded timezone database and common extensions built in. Distribution-patched PHP builds can depend on a fixed `/usr/share/zoneinfo` path and crash on a clean host; the bundle builder rejects a system timezone database instead of relying on that host data.
+
+Install Python development/venv tools and the C/C++ library development packages listed in `.github/workflows/tests.yml` on the builder. These are build inputs, not target-host requirements. Use Node 24.22.3 with its exact upstream LICENSE document.
 
 ```sh
 python -m pip install . 'pyinstaller==6.19.0' 'pyinstaller-hooks-contrib==2026.11'
+python scripts/build_php.py \
+  --version 8.4.27 \
+  --sha256 dcf93923b0e38e0d5252b25b796520b5a47761a08b3488b6d0b5d1115764d3f0 \
+  --jobs 2 --output /tmp/qcs-php
 python scripts/build_bundle.py \
-  --php-cgi /usr/bin/php-cgi8.3 \
-  --php-extensions /usr/lib/php/20230831 \
+  --php-cgi /tmp/qcs-php/bin/php-cgi \
+  --php-license /tmp/qcs-php/LICENSE \
+  --php-source-manifest /tmp/qcs-php/source.json \
   --node /path/to/node-v24.22.3/bin/node \
   --node-license /path/to/node-v24.22.3/LICENSE \
   --license-dir /usr/share/doc \
   --output dist/quantum-content-server-0.2.0-linux-x86_64
 ```
 
-The output must not exist. For runtimes extracted outside the host filesystem, supply `--library-path` for their dependency directory and `--license-dir` for their copyright tree. `--input-manifest` can record verified Debian archive names, versions and SHA-256 values; the referenced `.deb` files must be beside it. See `--help` for the complete input interface.
+The outputs must not exist. The PHP archive hash is pinned to [the official release record](https://www.php.net/releases/index.php?json&version=8.4.27); the source builder records its URL, hash, configure flags and PHP license/embedded-component notices. For runtimes extracted outside the host filesystem, supply `--library-path` for their dependency directory and `--license-dir` for their copyright tree. `--input-manifest` can record verified Debian archive names, versions and SHA-256 values; the referenced `.deb` files must be beside it. See `--help` for the complete input interface.
 
 The builder fails if a required shared library or a binary's license mapping is missing. It records hashes of inputs and package/source information where available. Where a stripped build image supplies copyright files but no package database, it records that provenance limitation explicitly instead of inventing package versions.
 
@@ -52,7 +59,7 @@ The builder fails if a required shared library or a binary's license mapping is 
 ./bin/qcs serve --config ../my-site/server.toml
 ```
 
-`self-test` uses a real suite-2 encrypted QLS6 loopback association for static GET, HEAD, ranges, conditional caching, PHP form/cookie handling and Node application execution. It uses the bundled runtimes automatically. `init` enables bundled PHP in the server configuration; a Node module/route remains explicit.
+`self-test` uses a real suite-2 encrypted QLS6 loopback association for static GET, HEAD, ranges, conditional caching, PHP form/cookie/timezone handling and Node application execution. It uses the bundled runtimes automatically. `init` enables bundled PHP in the server configuration; a Node module/route remains explicit.
 
 The manifest rejects changed, missing or added files, changed modes, nonregular entries, duplicate paths and symlink escapes. Its purpose is integrity relative to a trusted manifest. It cannot authenticate itself if an attacker replaces both a file and the manifest; verify a publisher-provided archive hash/signature through a trusted channel.
 
@@ -60,7 +67,7 @@ CI relocates the output to a path containing spaces, mounts it read-only in `ubu
 
 ## PHP extension and application contract
 
-When present in the supplied extension directory, the default ini enables PDO, MySQLnd, MySQLi/PDO_MySQL, mbstring, XML/DOM/SimpleXML/XMLReader/XMLWriter/XSL, curl, GD, intl, ZIP, SQLite/PDO_SQLite, fileinfo, ctype, iconv, exif, phar and tokenizer. The exact enabled list is in `manifest.json`. Extensions are loaded in dependency order. OPcache is not promised to improve fresh CGI processes.
+The upstream PHP build includes the common extensions directly in the executable. For optional dynamically supplied modules, the default ini enables PDO, MySQLnd, MySQLi/PDO_MySQL, mbstring, XML/DOM/SimpleXML/XMLReader/XMLWriter/XSL, curl, GD, intl, ZIP, SQLite/PDO_SQLite, fileinfo, ctype, iconv, exif, phar and tokenizer. The actual loaded module list and dynamically enabled extension list are in `manifest.json`. Dynamic modules are loaded in dependency order. OPcache is not promised to improve fresh CGI processes.
 
 The bundled ini suppresses error disclosure, disables `allow_url_include` and common subprocess functions, and uses temporary storage for sessions. Operators can supply a per-site `php_ini` outside the web root for explicit data/session paths and required capabilities. These settings are not a sandbox. See [SECURITY.md](SECURITY.md).
 

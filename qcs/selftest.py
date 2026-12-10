@@ -48,7 +48,8 @@ def run(*, php_cgi=None, php_ini=None, node=None):
             (root / "hello.php").write_text(
                 '<?php header("Content-Type: text/plain"); '
                 'setcookie("first", "1"); setcookie("second", "2"); '
-                'echo "PHP:" . ($_POST["value"] ?? "missing");', encoding="utf-8")
+                'date_default_timezone_set("America/New_York"); '
+                'echo "PHP:" . ($_POST["value"] ?? "missing") . ":" . date("P", 0);', encoding="utf-8")
         app = directory / "app.mjs"
         if node is not None:
             app.write_text(
@@ -94,8 +95,8 @@ def run(*, php_cgi=None, php_ini=None, node=None):
                         if php_cgi is not None:
                             status, fields, body = client.request("/hello.php", method="POST", body=b"value=qcs",
                                 fields=(("content-type", "application/x-www-form-urlencoded"),), timeout=10)
-                            require(status == 200 and body == b"PHP:qcs",
-                                    f"PHP form execution (status={status}, body={body[:256]!r})")
+                            require(status == 200 and body == b"PHP:qcs:-05:00",
+                                    f"PHP form/timezone execution (status={status}, body={body[:256]!r})")
                             require(len([value for name, value in fields if name == "set-cookie"]) == 2, "PHP repeated cookies")
                             checks.append("php")
                         if node is not None:

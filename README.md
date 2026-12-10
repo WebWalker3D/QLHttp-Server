@@ -144,9 +144,9 @@ qcs self-test --php-cgi /path/to/php-cgi --node /path/to/node
 python -m build
 ```
 
-Set `QCS_PHP_CGI` when running the tests to execute real PHP integration fixtures. Node tests use the available `node` executable. CI runs Python 3.11–3.13, installs real PHP-CGI and Node, verifies hybrid QLS6 loopback, builds the Python package, and builds/smoke-tests the portable distribution in a clean OS container.
+Set `QCS_PHP_CGI` when running the tests to execute real PHP integration fixtures. Node tests use the available `node` executable. CI runs Python 3.11–3.13, tests real PHP-CGI and Node, verifies hybrid QLS6 loopback, builds the Python package, and compiles pinned upstream PHP with embedded timezone data for the portable distribution. It smoke-tests that distribution in a clean OS container.
 
-The regression suite covers static and dynamic content, configuration/file boundaries, protocol framing, flow limits, memory release, timeout/cancel/drain behavior, real PHP forms/uploads/sessions, real Node handlers, and bundle integrity. The operator `self-test` verifies static, HEAD, ranges, caching and selected runtimes across actual encrypted loopback sessions.
+The regression suite covers static and dynamic content, configuration/file boundaries, protocol framing, flow limits, memory release, timeout/cancel/drain behavior, real PHP forms/uploads/sessions/timezones, real Node handlers, and bundle integrity. The operator `self-test` verifies static, HEAD, ranges, caching and selected runtimes across actual encrypted loopback sessions.
 
 ## License and attribution
 
