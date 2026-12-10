@@ -23,8 +23,9 @@ MAX_CGI_HEADER=16384
 TIMEOUT=5.0
 
 class Handlers:
-    def __init__(self,site,*,php_cgi:Path|None=None,cgi_dir:str|None=None,timeout=TIMEOUT):
+    def __init__(self,site,*,php_cgi:Path|None=None,cgi_dir:str|None=None,timeout=TIMEOUT,authority="localhost:443"):
         self.site,self.php_cgi,self.cgi_dir,self.timeout=site,php_cgi,cgi_dir,timeout
+        self.authority=authority
 
     def dispatch(self,req,body:bytes)->Response:
         if req.path.endswith(".php") and self.php_cgi is not None:
@@ -47,7 +48,7 @@ class Handlers:
                 if not os.access(script,os.X_OK):
                     return response(403,b"CGI script is not executable")
                 command=[script]
-            host,_,port=req.path.partition("?")
+            host,port=self.authority.rsplit(":",1)
             env={
                 "PATH":"/usr/bin:/bin", "LANG":"C.UTF-8",
                 "GATEWAY_INTERFACE":"CGI/1.1", "SERVER_SOFTWARE":"QuantumContentServer/0.1",
@@ -55,8 +56,8 @@ class Handlers:
                 "QUERY_STRING":req.query,"DOCUMENT_ROOT":str(self.site.root),
                 "SCRIPT_FILENAME":script,"SCRIPT_NAME":name,
                 "REQUEST_URI":name+("?" + req.query if req.query else ""),
-                "CONTENT_LENGTH":str(len(body)),"SERVER_NAME":"localhost",
-                "SERVER_PORT":"443","HTTPS":"on","REDIRECT_STATUS":"200",
+                "CONTENT_LENGTH":str(len(body)),"SERVER_NAME":host,
+                "SERVER_PORT":port,"HTTP_HOST":self.authority,"HTTPS":"on","REDIRECT_STATUS":"200",
             }
             for key,value in req.fields:
                 if key=="content-type":
