@@ -30,7 +30,7 @@ def load(path)->Config:
         raise ValueError("unknown QCS configuration section")
     server=doc.get("server",{})
     handlers=doc.get("handlers",{})
-    required={"root","identity","peer","authority","service"}
+    required={"root","identity","peer","authority","service","scope_id"}
     allowed=required|{"bind","port","index","max_body_bytes","timeout_seconds","scope_id"}
     if set(server)-allowed or required-set(server):
         raise ValueError("invalid or missing server configuration")
@@ -53,11 +53,13 @@ def load(path)->Config:
     if type(port)!=int or not 1<=port<=65535:raise ValueError("invalid UDP port")
     max_bytes=server.get("max_body_bytes",8_388_608)
     profile=Profile(server["authority"],server["service"],
-                    bytes.fromhex(server.get("scope_id","00"*32)),max_body=max_bytes)
+                    bytes.fromhex(server["scope_id"]),max_body=max_bytes)
     index=tuple(server.get("index",["index.html","index.htm"]))
     if not index or any(not isinstance(x,str) or "/" in x or "\\" in x or x.startswith(".") for x in index):
         raise ValueError("invalid index list")
     php_cgi=locate(handlers["php_cgi"]) if handlers.get("php_cgi") else None
+    if php_cgi is not None and php_cgi.is_relative_to(root):
+        raise ValueError("PHP runtime must remain outside the served document root")
     if php_cgi is not None and not (php_cgi.is_file() and os.access(php_cgi,os.X_OK)):
         raise ValueError("configured bundled PHP-CGI is not executable")
     cgi_dir=handlers.get("cgi_dir")
