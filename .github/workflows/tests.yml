@@ -1,0 +1,37 @@
+name: QCS tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pinned Quantum Leap and QCS
+        run: |
+          python -m pip install "cryptography==51.0.1" "git+https://github.com/WebWalker3D/Quantum-Leap.git@1b0ec330438e0f5896e4e80f44c92f2004214508"
+          python -m pip install .
+      - name: Validate installed package and license
+        run: |
+          qcs --version
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          assert m.version("quantum-content-server") == "0.1.0"
+          assert Path("LICENSE").read_text().startswith("Common Public Attribution License Version 1.0")
+          assert "CPAL-1.0" in Path("pyproject.toml").read_text()
+          PY
+      - name: Test application, safety and QLS6 loopback
+        run: python -m unittest discover -s tests -v
