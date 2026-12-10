@@ -94,12 +94,14 @@ def run(*, php_cgi=None, php_ini=None, node=None):
                         if php_cgi is not None:
                             status, fields, body = client.request("/hello.php", method="POST", body=b"value=qcs",
                                 fields=(("content-type", "application/x-www-form-urlencoded"),), timeout=10)
-                            require(status == 200 and body == b"PHP:qcs", "PHP form execution")
+                            require(status == 200 and body == b"PHP:qcs",
+                                    f"PHP form execution (status={status}, body={body[:256]!r})")
                             require(len([value for name, value in fields if name == "set-cookie"]) == 2, "PHP repeated cookies")
                             checks.append("php")
                         if node is not None:
                             status, fields, body = client.request("/api/echo", method="POST", body=b"qcs", timeout=10)
-                            require(status == 201 and body == b"POST:qcs", "Node application execution")
+                            require(status == 201 and body == b"POST:qcs",
+                                    f"Node application execution (status={status}, body={body[:256]!r})")
                             require([value for name, value in fields if name == "set-cookie"] == ["first=1", "second=2"], "Node cookie order")
                             checks.append("node")
                         deadline = time.monotonic() + 2

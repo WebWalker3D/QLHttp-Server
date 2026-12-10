@@ -94,6 +94,9 @@ jobs:
               ! command -v nginx
               ! command -v apache2
               "/opt/qcs bundle/bin/qcs" verify-bundle
+              env -i PATH=/usr/bin:/bin "/opt/qcs bundle/lib/qcs/qcs-core" __worker__ 5 536870912 /bin/echo frozen-worker-ok
+              "/opt/qcs bundle/runtimes/php/bin/php-cgi" -v
+              "/opt/qcs bundle/runtimes/php/bin/php-cgi" -m
               "/opt/qcs bundle/bin/qcs" self-test
               "/opt/qcs bundle/bin/qcs" init --directory /tmp/example-site
               "/opt/qcs bundle/bin/qcs" check --config /tmp/example-site/server.toml
