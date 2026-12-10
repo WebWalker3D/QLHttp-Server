@@ -32,6 +32,10 @@ jobs:
           assert m.version("quantum-content-server") == "0.1.0"
           assert Path("LICENSE").read_text().startswith("Common Public Attribution License Version 1.0")
           assert "CPAL-1.0" in Path("pyproject.toml").read_text()
+          license_text = Path("LICENSE").read_text()
+          assert "The Original Code is Quantum Content Server." in license_text
+          assert "Attribution URL: https://github.com/WebWalker3D/QLHttp-Server" in license_text
+          assert "The Original Code is Quantum Leap." not in license_text
           PY
       - name: Test application, safety and QLS6 loopback
         run: python -m unittest discover -s tests -v
