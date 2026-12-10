@@ -45,3 +45,31 @@ class LiveQLHttpTests(unittest.TestCase):
                 self.assertFalse(t.is_alive(),"QLHttp server did not exit")
                 if failures:raise failures[0]
                 self.assertEqual(counts,[1])
+
+    def test_large_asset_streams_across_many_ql_records(self):
+        body=b"QL-CONTENT-"*16384
+        client_key=MLDSA65PrivateKey.generate()
+        server_key=MLDSA65PrivateKey.generate()
+        profile=p.Profile("example.ql:443","example/site/v1",b"\0"*32)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp)/"asset.bin").write_bytes(body)
+            errors=[]
+            with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as srv:
+                srv.bind(("127.0.0.1",0))
+                def receiver():
+                    try:
+                        with session.accept(srv,server_key,client_key.public_key(),10) as conn:
+                            serve_connection(conn,profile,Handlers(Site(tmp)),idle_seconds=12,max_requests=1)
+                    except BaseException as error:errors.append(error)
+                worker=threading.Thread(target=receiver,daemon=True)
+                worker.start()
+                try:
+                    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                        sock.bind(("127.0.0.1",0))
+                        with session.connect(sock,srv.getsockname(),client_key,server_key.public_key(),10) as conn:
+                            code,fields,received=fetch(conn,profile,"/asset.bin",timeout=15)
+                            self.assertEqual(code,200)
+                            self.assertEqual(received,body)
+                finally:worker.join(18)
+                self.assertFalse(worker.is_alive(),"large response did not finish")
+                if errors:raise errors[0]
