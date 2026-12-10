@@ -124,7 +124,7 @@ GitHub Actions installs a fixed revision of Quantum Leap, tests the pinned QL se
 4. Add optional JavaScript, WASI and language-runtime bundles with isolation and a framework compatibility corpus.
 5. Qualify a public site identity model and Feather's ql:// integration before claiming public hosting.
 
-Read [ROADMAP.md](docs/ROADMAP.md) for exit criteria and the [QLHttp draft](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/QLHTTP_DRAFT.md) for the intended wire protocol.
+Read the [standalone runtime packaging contract](docs/STANDALONE_RUNTIME.md) for the planned no-extra-installation PHP/JS bundles. Read [ROADMAP.md](docs/ROADMAP.md) for exit criteria and the [QLHttp draft](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/QLHTTP_DRAFT.md) for the intended wire protocol.
 
 ## License
 
