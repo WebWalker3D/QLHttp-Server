@@ -43,6 +43,8 @@ def load(path)->Config:
     root=locate(server["root"])
     if not root.is_dir():raise ValueError("site root must be a directory")
     identity,peer=locate(server["identity"]),locate(server["peer"])
+    if identity.is_relative_to(root) or peer.is_relative_to(root):
+        raise ValueError("private identity and peer pins must remain outside the served document root")
     if not identity.is_file() or not peer.is_file():
         raise ValueError("pinned identity files missing")
     bind=server.get("bind","127.0.0.1")
