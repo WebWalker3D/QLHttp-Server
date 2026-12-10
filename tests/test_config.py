@@ -23,6 +23,7 @@ identity = "{identity}"
 peer = "{peer}"
 authority = "example.ql:443"
 service = "test/site"
+scope_id = "0000000000000000000000000000000000000000000000000000000000000000"
 """)
     def test_valid_explicit_config(self):
         self.write()
@@ -33,6 +34,18 @@ service = "test/site"
     def test_refuse_credential_inside_webroot(self):
         (self.root/"site"/"secrets.key").write_bytes(b"secret")
         self.write(identity="site/secrets.key")
+        with self.assertRaisesRegex(ValueError,"outside"):load(self.cfg)
+    def test_missing_scope_is_rejected(self):
+        self.write()
+        self.cfg.write_text(self.cfg.read_text().replace('scope_id = "0000000000000000000000000000000000000000000000000000000000000000"\n',''))
+        with self.assertRaises(ValueError):load(self.cfg)
+    def test_php_runtime_cannot_be_under_site_root(self):
+        binary=self.root/"site"/"php-cgi"
+        binary.write_bytes(b"not a real interpreter")
+        binary.chmod(0o700)
+        self.write()
+        with self.cfg.open("a") as f:
+            f.write('\n[handlers]\nphp_cgi = "site/php-cgi"\n')
         with self.assertRaisesRegex(ValueError,"outside"):load(self.cfg)
     def test_reject_unexpected_settings(self):
         self.write()
