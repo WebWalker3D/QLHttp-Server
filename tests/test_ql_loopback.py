@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: CPAL-1.0
+# Quantum Content Server — Copyright (c) 2026 Blaine Bouvier.
+
+import socket
+import tempfile
+import threading
+from pathlib import Path
+import unittest
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+from quantum_leap import session
+from qcs import protocol as p
+from qcs.site import Site
+from qcs.handlers import Handlers
+from qcs.server import serve_connection
+from qcs.client import fetch
+
+class LiveQLHttpTests(unittest.TestCase):
+    def test_pinned_qls6_static_roundtrip(self):
+        server_key=MLDSA65PrivateKey.generate()
+        client_key=MLDSA65PrivateKey.generate()
+        profile=p.Profile("example.ql:443","example/site/v1",b"\0"*32)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"index.html").write_bytes(b"<h1>QLHttp live</h1>")
+            failures=[];counts=[]
+            with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as server_sock:
+                server_sock.bind(("127.0.0.1",0))
+                address=server_sock.getsockname()
+                def run():
+                    try:
+                        with session.accept(server_sock,server_key,client_key.public_key(),10) as conn:
+                            counts.append(serve_connection(conn,profile,Handlers(Site(root)),idle_seconds=10,max_requests=1))
+                    except BaseException as e: failures.append(e)
+                t=threading.Thread(target=run,daemon=True)
+                t.start()
+                try:
+                    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                        sock.bind(("127.0.0.1",0))
+                        with session.connect(sock,address,client_key,server_key.public_key(),10) as conn:
+                            status,fields,data=fetch(conn,profile,"/",timeout=12)
+                            self.assertEqual(status,200)
+                            self.assertEqual(data,b"<h1>QLHttp live</h1>")
+                            self.assertIn("etag",dict(fields))
+                finally:t.join(15)
+                self.assertFalse(t.is_alive(),"QLHttp server did not exit")
+                if failures:raise failures[0]
+                self.assertEqual(counts,[1])
+
+    def test_large_asset_streams_across_many_ql_records(self):
+        body=b"QL-CONTENT-"*16384
+        client_key=MLDSA65PrivateKey.generate()
+        server_key=MLDSA65PrivateKey.generate()
+        profile=p.Profile("example.ql:443","example/site/v1",b"\0"*32)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp)/"asset.bin").write_bytes(body)
+            errors=[]
+            with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as srv:
+                srv.bind(("127.0.0.1",0))
+                def receiver():
+                    try:
+                        with session.accept(srv,server_key,client_key.public_key(),10) as conn:
+                            serve_connection(conn,profile,Handlers(Site(tmp)),idle_seconds=12,max_requests=1)
+                    except BaseException as error:errors.append(error)
+                worker=threading.Thread(target=receiver,daemon=True)
+                worker.start()
+                try:
+                    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                        sock.bind(("127.0.0.1",0))
+                        with session.connect(sock,srv.getsockname(),client_key,server_key.public_key(),10) as conn:
+                            code,fields,received=fetch(conn,profile,"/asset.bin",timeout=15)
+                            self.assertEqual(code,200)
+                            self.assertEqual(received,body)
+                finally:worker.join(18)
+                self.assertFalse(worker.is_alive(),"large response did not finish")
+                if errors:raise errors[0]

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum-content-server"
+version = "0.1.0"
+description = "Experimental QLHttp-native Quantum Content Server over authenticated Quantum Leap sessions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "CPAL-1.0"
+authors = [{name = "Blaine Bouvier"}]
+keywords = ["quantum-leap", "qlhttp", "post-quantum", "content-server", "php", "cgi", "static-sites"]
+classifiers = ["Development Status :: 2 - Pre-Alpha", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP :: HTTP Servers"]
+dependencies = []
+
+[project.scripts]
+qcs = "qcs.cli:main"
+quantum-content-server = "qcs.cli:main"
+
+[tool.setuptools]
+packages = ["qcs"]
