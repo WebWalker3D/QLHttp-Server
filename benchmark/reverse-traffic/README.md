@@ -30,6 +30,24 @@ driver measured 6.21 s and 6.55 s, respectively. The candidate received
 512 reverse records for the stream cohort, down from 16,782.
 [Suite-2 8 MiB trials](hybrid-native-bulk.jsonl)
 
+The suite-2 CLI impairment run verified **1,632** receipts in 96 measured
+trials. Each stream trial sent two verified 256 KiB requests through one
+association. Sender and receiver used the same fixture, suite and netem
+settings per cohort. Rust and Python retained their independent default
+congestion and timer policies.
+
+| RTT, loss, cap | Python/Python median | Rust/Rust median |
+|---|---:|---:|
+| 10 ms, 0%, uncapped | 0.878 s | 0.767 s |
+| 25 ms, 0.1%, 50 Mbit/s | 1.189 s | 0.994 s |
+| 50 ms, 1%, uncapped | 2.048 s | 2.413 s |
+| 100 ms, 3%, 10 Mbit/s | 9.787 s | 10.922 s |
+| 200 ms, 0%, 100 Mbit/s | 4.317 s | 5.389 s |
+
+The 100 ms, 3% loss cohort was slower than the earlier run and only has two
+measured trials per pairing. These are complete CLI times, including
+startup and teardown. [Suite-2 impairment trials](hybrid-native-impairment.jsonl)
+
 ## QCS
 
 QCS queued one 64 KiB DATA frame before a QLS6 poll with a 10 ms tick. When bulk receive feedback generated no application event, the sender could wait out that tick before refilling. This yields about **6.25 MiB/s** at one frame per full tick and can obscure otherwise substantial transport gains. The QLH1 experiment allows up to eight DATA frames per exchange per pump pass. Transport enqueue backpressure still stops the refill, and the code still sends DATA only after BODY_READY and verifies the same END and receipt commitments.
@@ -134,13 +152,13 @@ netem records retain the actual drops per trial. [Bulk loss figure](frozen/netwo
 Quantum Leap ran 541 Python tests with six skips. Rust passed 177 tests
 with one raw-carrier test ignored in the serial run. An earlier parallel Rust
 run hit a file-lock error in the resume/truncation test. Both logs are preserved.
-QCS passed its source suite and the frozen build’s six encrypted self-tests.
+QCS passed all 143 source tests with the bundled PHP runtime enabled and the frozen build’s six encrypted self-tests.
 The stream interop harness verified both directions under both crypto suites
 with seeded dropped, delayed, corrupted, and duplicated records. It also
 exercised recovery from a dropped bootstrap READY.
 
 [Python tests](ql-python-tests.txt) · [Serial Rust tests](ql-rust-tests-serial.txt)
-· [Parallel Rust run](ql-rust-tests.txt) · [Suite 1](interop-suite-1.txt)
+· [Parallel Rust run](ql-rust-tests.txt) · [QCS tests](qcs-tests-with-bundled-php.txt) · [Suite 1](interop-suite-1.txt)
 · [Suite 2](interop-suite-2.txt)
 
 ## Follow-up priorities
