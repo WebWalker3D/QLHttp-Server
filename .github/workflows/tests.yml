@@ -33,10 +33,20 @@ jobs:
           qcs --version
           python - <<'PY'
           import importlib.metadata as m
+          import json
+          import tomllib
           from pathlib import Path
           from qcs import __version__
+          from quantum_leap import __version__ as quantum_leap_version
           assert m.version("quantum-content-server") == __version__
-          assert m.version("quantum-leap-transport") == "6.2.3"
+          dependencies = tomllib.loads(Path("pyproject.toml").read_text())["project"]["dependencies"]
+          requirement, = (item for item in dependencies if item.startswith("quantum-leap-transport @ git+"))
+          url, revision = requirement.removeprefix("quantum-leap-transport @ git+").rsplit("@", 1)
+          distribution = m.distribution("quantum-leap-transport")
+          assert distribution.version == quantum_leap_version
+          source = json.loads(distribution.read_text("direct_url.json"))
+          assert source["url"] == url
+          assert source["vcs_info"]["commit_id"] == revision
           license_text = Path("LICENSE").read_text()
           assert license_text.startswith("Common Public Attribution License Version 1.0")
           assert "The Original Code is Quantum Content Server." in license_text
@@ -102,7 +112,7 @@ jobs:
               ! command -v nginx
               ! command -v apache2
               "/opt/qcs bundle/bin/qcs" verify-bundle
-              env -i PATH=/usr/bin:/bin "/opt/qcs bundle/bin/qcs" __worker__ 5 536870912 /bin/echo frozen-worker-ok
+              env -i PATH=/usr/bin:/bin "/opt/qcs bundle/bin/qcs-worker" 5 536870912 /bin/echo native-worker-ok
               "/opt/qcs bundle/runtimes/php/bin/php-cgi" -v
               "/opt/qcs bundle/runtimes/php/bin/php-cgi" -m
               "/opt/qcs bundle/bin/qcs" self-test
