@@ -251,6 +251,7 @@ def main():
     parser.add_argument("--bundle", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--phase", choices=("loopback", "network"), default="loopback")
+    parser.add_argument("--skip-scenarios", type=int, default=0, help="skip completed leading network scenarios")
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--seed", type=int, default=46321)
     parser.add_argument("--timeout", type=float, default=12)
@@ -260,6 +261,8 @@ def main():
     parser.add_argument("--loss-check", action="store_true", help="run larger transfers with independent netem seeds")
     parser.add_argument("--gallery", action="store_true", help="run the larger gallery page as a separate loopback suite")
     args = parser.parse_args()
+    if not 0 <= args.skip_scenarios < 24 or (args.skip_scenarios and (args.phase != "network" or args.loss_check)):
+        parser.error("--skip-scenarios requires the standard network matrix and a value from 0 to 23")
     if args.loss_check and args.phase != "network":
         parser.error("loss-check requires --phase network")
     if args.gallery and args.phase != "loopback":
@@ -310,7 +313,8 @@ def main():
                 setups = ([Network(25, loss) for loss in (0, .1, 1, 3)]
                           if args.loss_check else scenarios(args.phase))
                 for scenario_index, setup in enumerate(setups):
-                    print(f"START {setup}", flush=True)
+                    if scenario_index >= args.skip_scenarios:
+                        print(f"START {setup}", flush=True)
                     for trial in range(1, args.trials + 1):
                         if args.gallery:
                             tasks = [(ep, "page", False) for ep in selected]
@@ -319,6 +323,8 @@ def main():
                         else:
                             tasks = list(jobs(setup, selected))
                         rng.shuffle(tasks)
+                        if scenario_index < args.skip_scenarios:
+                            continue
                         seed = args.seed + trial
                         for index, (ep, workload, fresh) in enumerate(tasks):
                             if args.loss_check:
