@@ -1,0 +1,126 @@
+         2219586 function calls (2200641 primitive calls) in 5.781 seconds
+
+   Ordered by: internal time
+   List reduced from 1178 to 120 due to restriction <120>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    13182    0.359    0.000    2.894    0.000 session.py:669(_send_one)
+    13037    0.335    0.000    0.561    0.000 session.py:455(_next_frame)
+280921/280835    0.278    0.000    0.278    0.000 {built-in method builtins.len}
+    81995    0.266    0.000    0.625    0.000 crypto.py:107(_check_owner)
+     4773    0.188    0.000    0.589    0.000 session.py:738(_acknowledge)
+      621    0.182    0.000    5.533    0.009 session.py:1081(_poll)
+    81999    0.169    0.000    0.249    0.000 threading.py:1471(current_thread)
+    12789    0.168    0.000    0.859    0.000 transport.py:147(read_packet)
+   148327    0.165    0.000    0.183    0.000 {built-in method builtins.min}
+19222/858    0.152    0.000    5.599    0.007 crypto.py:175(call)
+    17955    0.125    0.000    0.260    0.000 session.py:557(_refresh)
+    13146    0.113    0.000    0.575    0.000 crypto.py:462(seal)
+   112006    0.111    0.000    0.111    0.000 {built-in method time.monotonic}
+    81999    0.110    0.000    0.110    0.000 {built-in method posix.getpid}
+    13159    0.109    0.000    0.109    0.000 {method 'sendto' of '_socket.socket' objects}
+    26557    0.094    0.000    0.151    0.000 session.py:574(_timer)
+    86615    0.089    0.000    0.089    0.000 {built-in method builtins.max}
+    12709    0.088    0.000    0.139    0.000 session.py:519(_commit_frame)
+    39134    0.086    0.000    0.123    0.000 transport.py:72(remaining)
+    18424    0.084    0.000    0.435    0.000 crypto.py:114(_provider)
+    82155    0.080    0.000    0.080    0.000 {built-in method _thread.get_ident}
+     5221    0.080    0.000    0.391    0.000 crypto.py:485(open)
+    13309    0.078    0.000    0.268    0.000 transport.py:180(_write)
+    28508    0.072    0.000    0.176    0.000 socket.py:102(_intenum_converter)
+    38527    0.071    0.000    0.071    0.000 {method 'settimeout' of '_socket.socket' objects}
+    13144    0.069    0.000    0.137    0.000 session.py:664(_remember_echo)
+     9546    0.068    0.000    0.119    0.000 session.py:198(_decode_ack)
+    28577    0.068    0.000    0.104    0.000 enum.py:677(__call__)
+    13171    0.063    0.000    0.110    0.000 wire.py:52(header)
+    13375    0.062    0.000    0.200    0.000 session.py:625(_recovery_timer)
+    12709    0.062    0.000    0.102    0.000 session.py:583(_schedule_deadline)
+    12747    0.061    0.000    0.061    0.000 {method 'recvfrom' of '_socket.socket' objects}
+    23267    0.060    0.000    0.204    0.000 socket.py:529(type)
+     5220    0.060    0.000    1.225    0.000 session.py:999(_receive)
+    50839    0.057    0.000    0.057    0.000 {method 'pop' of 'collections.OrderedDict' objects}
+    10485    0.057    0.000    0.094    0.000 wire.py:64(parse)
+    18482    0.055    0.000    0.055    0.000 {built-in method _hashlib.openssl_sha256}
+    31330    0.052    0.000    0.102    0.000 session.py:618(_loss_timer)
+    13146    0.052    0.000    0.052    0.000 {method 'encrypt' of 'cryptography.hazmat.bindings._rust.openssl.aead.AESGCM' objects}
+    18364    0.049    0.000    0.071    0.000 transport.py:334(_sequence)
+    36495    0.049    0.000    0.049    0.000 wire.py:34(validate_suite)
+19676/19672    0.045    0.000    0.208    0.000 {built-in method builtins.getattr}
+    12791    0.045    0.000    0.213    0.000 transport.py:120(_check_suite)
+    40694    0.045    0.000    0.045    0.000 {method 'get' of 'dict' objects}
+    17955    0.043    0.000    0.062    0.000 session.py:553(_rate)
+     4773    0.041    0.000    0.071    0.000 session.py:563(_sample)
+    17955    0.040    0.000    0.125    0.000 session.py:628(_fast_loss)
+    33302    0.038    0.000    0.038    0.000 {built-in method from_bytes}
+    28577    0.035    0.000    0.035    0.000 enum.py:1147(__new__)
+    30560    0.034    0.000    0.034    0.000 {built-in method builtins.iter}
+     5237    0.034    0.000    0.097    0.000 carriers.py:60(endpoint)
+    30562    0.032    0.000    0.033    0.000 {built-in method builtins.next}
+    18482    0.032    0.000    0.032    0.000 {method 'digest' of '_hashlib.HASH' objects}
+    27230    0.031    0.000    0.031    0.000 {method 'items' of 'dict' objects}
+    19222    0.031    0.000    0.031    0.000 {method 'acquire' of '_thread.lock' objects}
+    28251    0.031    0.000    0.031    0.000 {method 'append' of 'list' objects}
+    13187    0.031    0.000    0.097    0.000 session.py:984(_send_ack)
+     5237    0.027    0.000    0.048    0.000 carriers.py:44(ip_address)
+    19222    0.020    0.000    0.020    0.000 {method 'release' of '_thread.lock' objects}
+     5222    0.020    0.000    0.020    0.000 {method 'decrypt' of 'cryptography.hazmat.bindings._rust.openssl.aead.AESGCM' objects}
+    13437    0.019    0.000    0.019    0.000 {built-in method _struct.pack}
+     5239    0.018    0.000    0.118    0.000 transport.py:83(_socket_family)
+    12733    0.017    0.000    0.017    0.000 {built-in method builtins.sorted}
+    13402    0.017    0.000    0.017    0.000 {method 'pack' of '_struct.Struct' objects}
+    13595    0.017    0.000    0.017    0.000 {method 'to_bytes' of 'int' objects}
+    13060    0.016    0.000    0.016    0.000 {built-in method builtins.any}
+    14754    0.016    0.000    0.016    0.000 {method 'bit_length' of 'int' objects}
+    12709    0.016    0.000    0.016    0.000 {built-in method _heapq.heappush}
+    12914    0.015    0.000    0.015    0.000 session.py:420(<genexpr>)
+    12709    0.015    0.000    0.015    0.000 {built-in method _heapq.heappop}
+    12773    0.014    0.000    0.014    0.000 session.py:346(suite)
+    10547    0.014    0.000    0.014    0.000 {method 'unpack_from' of '_struct.Struct' objects}
+    12773    0.014    0.000    0.014    0.000 {method 'popleft' of 'collections.deque' objects}
+    12621    0.014    0.000    0.014    0.000 {method 'gettimeout' of '_socket.socket' objects}
+    10029    0.013    0.000    0.013    0.000 {built-in method _struct.unpack_from}
+     4775    0.013    0.000    0.018    0.000 session.py:604(_loss_candidates)
+      217    0.013    0.000    0.028    0.000 {method 'extend' of 'collections.deque' objects}
+     5241    0.012    0.000    0.044    0.000 socket.py:523(family)
+     4773    0.012    0.000    0.073    0.000 session.py:1019(<lambda>)
+        1    0.012    0.012    5.699    5.699 server.py:94(serve_connection)
+     4775    0.011    0.000    0.019    0.000 session.py:621(<genexpr>)
+        1    0.010    0.010    0.026    0.026 mimetypes.py:258(readfp)
+     7788    0.008    0.000    0.008    0.000 {built-in method builtins.isinstance}
+     5242    0.008    0.000    0.008    0.000 {built-in method _socket.inet_pton}
+     4772    0.007    0.000    0.007    0.000 session.py:610(_charged_before)
+     5237    0.007    0.000    0.007    0.000 {built-in method _socket.inet_ntop}
+     1600    0.007    0.000    0.011    0.000 mimetypes.py:89(add_type)
+     5239    0.007    0.000    0.007    0.000 carriers.py:33(_check_family)
+      192    0.006    0.000    0.006    0.000 {method 'update' of '_hashlib.HASH' objects}
+     4772    0.005    0.000    0.005    0.000 {built-in method builtins.abs}
+       12    0.005    0.000    0.049    0.004 site.py:237(_read)
+      580    0.004    0.000    0.004    0.000 {method 'extend' of 'bytearray' objects}
+       47    0.004    0.000    0.004    0.000 {built-in method marshal.loads}
+      440    0.003    0.000    0.044    0.000 session.py:969(_seal_ack)
+      435    0.003    0.000    0.006    0.000 session.py:955(_snapshot)
+       24    0.003    0.000    0.007    0.000 protocol.py:183(fields_encode)
+      255    0.003    0.000    0.004    0.000 {built-in method builtins.sum}
+      217    0.003    0.000    0.038    0.000 session.py:407(write_stream)
+      447    0.003    0.000    0.005    0.000 session.py:872(_apply_frame)
+     2370    0.003    0.000    0.003    0.000 {method 'split' of 'str' objects}
+    53/10    0.003    0.000    0.062    0.006 {built-in method builtins.exec}
+     2265    0.003    0.000    0.003    0.000 {method 'readline' of '_io.TextIOWrapper' objects}
+      621    0.002    0.000    5.535    0.009 session.py:1063(poll)
+     2333    0.002    0.000    0.002    0.000 {method 'startswith' of 'str' objects}
+      447    0.002    0.000    0.003    0.000 session.py:150(_decode)
+      447    0.002    0.000    0.009    0.000 session.py:1034(validate)
+      852    0.002    0.000    0.008    0.000 session.py:264(_check_live)
+      447    0.002    0.000    0.003    0.000 session.py:800(_validate_frame)
+     1925    0.002    0.000    0.002    0.000 {method 'setdefault' of 'dict' objects}
+      208    0.002    0.000    0.010    0.000 {built-in method builtins.__build_class__}
+      445    0.002    0.000    0.003    0.000 <frozen importlib._bootstrap_external>:131(_path_join)
+      3/2    0.002    0.001    0.003    0.002 {built-in method _imp.exec_dynamic}
+      621    0.002    0.000    0.007    0.000 session.py:325(closed)
+      217    0.002    0.000    0.003    0.000 protocol.py:73(frame)
+     1836    0.002    0.000    0.002    0.000 protocol.py:193(<genexpr>)
+        3    0.002    0.001    0.002    0.001 {built-in method _imp.create_dynamic}
+      285    0.002    0.000    0.002    0.000 {built-in method posix.stat}
+       78    0.002    0.000    0.008    0.000 <frozen importlib._bootstrap_external>:1361(find_spec)
+      196    0.001    0.000    0.001    0.000 {built-in method posix.read}
+  936/930    0.001    0.000    0.001    0.000 {built-in method builtins.setattr}

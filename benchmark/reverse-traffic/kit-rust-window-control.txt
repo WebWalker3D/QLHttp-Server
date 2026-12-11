@@ -1,0 +1,6 @@
+CLIENT ok goodput=96.37 MiB/s elapsed=0.083s cpu_ms=53.8 sent_records=257 received_records=8418
+SERVER cpu_ms=54.3 sent_records=8418 received_records=258 retransmissions=0 fast_retx=0 timeouts=0 recoveries=0 cwnd=1048576 srtt_ms=0.25
+CLIENT ok goodput=88.09 MiB/s elapsed=0.091s cpu_ms=55.7 sent_records=257 received_records=8418
+SERVER cpu_ms=56.7 sent_records=8418 received_records=258 retransmissions=0 fast_retx=0 timeouts=0 recoveries=0 cwnd=1048576 srtt_ms=0.44
+CLIENT ok goodput=92.80 MiB/s elapsed=0.086s cpu_ms=56.8 sent_records=257 received_records=8418
+SERVER cpu_ms=57.2 sent_records=8418 received_records=258 retransmissions=0 fast_retx=0 timeouts=0 recoveries=0 cwnd=1048576 srtt_ms=0.38

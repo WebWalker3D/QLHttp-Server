@@ -14,10 +14,20 @@ The supplied kit uses the default legacy QLS6 suite in its Python and Rust drive
 | Python, integrated reverse-traffic changes and socket buffers | 7.35 MiB/s | 15.41 MiB/s |
 | Python, integrated changes including charged-record index | 7.35 MiB/s | 14.79 MiB/s |
 | Rust, imported changes and exact sealed-write retry | 40.88 MiB/s | 101.93 MiB/s |
+| Rust, experimental Python starting tokens and congestion limits | | 92.80 MiB/s |
 
 The Rust patched trials ranged from **96.35 to 103.69 MiB/s** with zero reported retransmissions. The old Rust trials ranged from **18.68 to 43.70 MiB/s**. The Python before/after records show the same reverse-traffic reduction as the supplied results, from **8,419 to 257 client records**. Python server CPU fell from about **120 to 58–59 ms per MiB**. The Fedora Python goodput was below the reported sandbox result even with the exact supplied patch.
 
 [Prior Python](kit-python-prior.txt) · [Exact supplied Python](kit-python-supplied.txt) · [Prior Rust](kit-rust-control.txt) · [Integrated Rust](kit-rust-reverse.txt)
+
+A Rust-only control reduced the initial congestion window to 1,200 bytes,
+the initial pacer tokens to 1,200 bytes and the slow-start threshold and
+congestion window ceiling to 1 MiB. Three 8 MiB loopback trials ranged from
+88.09 to 96.37 MiB/s and reported zero retransmissions. That isolates these
+window settings within the Rust fixture. The original kit uses different
+fixture bytes and verification implementations for Python and Rust. The
+control is a benchmark-only patch. [Window control](rust-window-control.patch)
+· [Window control trials](kit-rust-window-control.txt)
 
 The suite-2 CLI fixture verified all 24 measured trials, with three trials
 per direct/stream and sender/receiver combination. For the two 8 MiB
@@ -147,10 +157,46 @@ configured loss was **3.56, 3.34, 0.49, and 0.21 MiB/s**, respectively.
 The baseline measured **1.37, 0.79, 0.41, and 0.21 MiB/s**. The raw
 netem records retain the actual drops per trial. [Bulk loss figure](frozen/network-bulk-loss.svg)
 
+The 25 ms, 3% loss client/server cross-check verified 6/6 requests on
+the prior frozen server with each client. The candidate frozen server
+verified 5/6 with the prior client and 4/6 with the candidate client. This
+localizes the observed failure to the candidate server combination in this
+small cohort. Netem loss is seeded by packet sequence. Changing earlier
+ACK and CREDIT traffic can change which handshake packets see drops, even
+when the seed and configured loss percentage are identical.
+[Cross-check](handshake-controls.jsonl)
+
+The source-server ablation fixed the prior client and repeated the two
+failing matrix seeds at 25 ms RTT. The prior source server and refill-only
+server each verified 4/4 measured requests. The credit-only server,
+the server with lazy ACK sealing added, the paced variant and the full
+candidate each verified 3/4. All four regressed variants timed out on the
+second measured association under seed 46322. Credit coalescing is the first
+change that reproduces the failure in this control. A larger independent
+seed cohort and a handshake packet trace are needed to distinguish a general
+reliability change from the altered loss sequence on a small seeded grid.
+[Source ablation](handshake-ablation.jsonl)
+
+## Profile
+
+The frozen sampling run verified twelve 8 MiB responses in a median
+0.654 s. QLS6 session frames appeared in **733 of 770** recorded stacks.
+In a separate process-CPU call profile, twelve verified 1 MiB responses
+used 5.78 s of instrumented server CPU. QLS6 transport and wire code
+accounted for 2.68 s of exclusive CPU and crypto glue plus shared guards
+for 0.70 s. Native crypto calls visible to the profiler accounted for
+0.07 s, and QCS file and handler Python for 0.007 s. These profiles
+attribute the remaining cost to per-record bookkeeping and Python
+dispatch, particularly frame selection, sending, ACK processing, and
+ownership checks. Profiling overhead makes those CPU totals unsuitable
+as uninstrumented performance measurements.
+[Sampling stacks](profile/qcs-8mib-server.stacks) · [CPU profile](profile/cpu-summary.json)
+
 ## Regression and interoperability checks
 
 Quantum Leap ran 541 Python tests with six skips. Rust passed 177 tests
-with one raw-carrier test ignored in the serial run. An earlier parallel Rust
+with one raw-carrier test ignored in the serial run. The separate privileged
+carrier checks passed 27 Python tests and the Rust raw-fragmentation test. An earlier parallel Rust
 run hit a file-lock error in the resume/truncation test. Both logs are preserved.
 QCS passed all 143 source tests with the bundled PHP runtime enabled and the frozen build’s six encrypted self-tests.
 The stream interop harness verified both directions under both crypto suites
@@ -159,7 +205,7 @@ exercised recovery from a dropped bootstrap READY.
 
 [Python tests](ql-python-tests.txt) · [Serial Rust tests](ql-rust-tests-serial.txt)
 · [Parallel Rust run](ql-rust-tests.txt) · [QCS tests](qcs-tests-with-bundled-php.txt) · [Suite 1](interop-suite-1.txt)
-· [Suite 2](interop-suite-2.txt)
+· [Suite 2](interop-suite-2.txt) · [Python carriers](python-raw-tests.txt) · [Rust carrier](rust-raw-tests.txt)
 
 ## Follow-up priorities
 
@@ -210,6 +256,7 @@ runner=$PWD/benchmark/ns-run.sh
 "$runner" "$python" -I "$kit/qls6_bench.py" "$ql_variant" --mib 8 --trials 3
 # In a disposable Rust worktree, copy the supplied .rs to examples/ and build it.
 cp "$kit/qls6_bench.rs" "$ql_variant/examples/"
+# For the window control only, apply rust-window-control.patch to a disposable Rust checkout at 0f37101.
 cargo build --manifest-path "$ql_variant/Cargo.toml" --release --locked --example qls6_bench
 "$runner" bash "$kit/rust_bench.sh" "$ql_variant" 8 3
 
@@ -240,6 +287,17 @@ cargo build --manifest-path "$ql_variant/Cargo.toml" --release --locked --exampl
     "$runner" "$python" tools/session_performance.py --binary target/release/quantum-leap \
         --python-source "$ql_variant" --size 262144 --network --trials 2
 )
+
+# Vary server and client separately for the 25 ms / 3% fresh-handshake check.
+"$runner" env "PYTHONPATH=$qcs_client:$ql_client" "$python" benchmark/campaign/network_probe.py \
+    --checkout "$PWD" --bundle "$bundle" --label "$label" --trial "$trial" \
+    --out "$out/handshake-$label-$trial" --rtt-ms 25 --loss-percent 3 --workload data.json --fresh
+# Source-server ablation uses the same command with these two additional arguments:
+#   --server-source "$qcs_server" --transport-source "$ql_server"
+
+"$runner" env "PYTHONPATH=$qcs_variant:$ql_variant" "$python" benchmark/diagnose.py \
+    --bundle "$bundle" --out "$out/profile" --bulk-rerun
+"$python" benchmark/profile_summary.py "$out/profile" > "$out/profile/cpu-summary.json"
 ```
 
 The original Fedora benchmark remains available at `3e2dd04`. This rerun

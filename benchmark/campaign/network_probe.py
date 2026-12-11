@@ -20,11 +20,15 @@ def main():
     parser.add_argument("--loss-percent", type=float, default=0)
     parser.add_argument("--workload", default="64k.bin")
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--server-source", type=Path)
+    parser.add_argument("--transport-source", type=Path)
     args = parser.parse_args()
+    if bool(args.server_source) != bool(args.transport_source):
+        parser.error("--server-source and --transport-source must be supplied together")
     if os.environ.get("QCS_BENCH_NETNS") != os.readlink("/proc/self/ns/net"):
         parser.error("invoke using benchmark/ns-run.sh")
     sys.path.insert(0, str(args.checkout.resolve() / "benchmark"))
-    from deploy import Deployment, run
+    from deploy import Deployment, log_ready, run
     from run import ENDPOINTS, Network, benchmark_trial
 
     run("sudo", "-n", "ip", "link", "set", "dev", "lo", "mtu", "1500")
@@ -34,7 +38,13 @@ def main():
         dep = Deployment(Path(work), args.bundle.resolve(), args.out)
         dep.prepare()
         try:
-            pid = dep.launch("qcs", *dep.commands()["qcs"])
+            command, ready = dep.commands()["qcs"]
+            if args.server_source:
+                sources = os.pathsep.join(map(str, (args.server_source.resolve(), args.transport_source.resolve())))
+                command = ["env", f"PYTHONPATH={sources}", sys.executable, "-m", "qcs", "serve",
+                           "--config", dep.qcs_dir / "server.toml"]
+                ready = log_ready('"listening"')
+            pid = dep.launch("qcs", command, ready)
             network = Network(args.rtt_ms, args.loss_percent)
             network.apply(46321 + args.trial)
             endpoint = next(ep for ep in ENDPOINTS if ep.name == "qcs")
