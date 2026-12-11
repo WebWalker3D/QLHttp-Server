@@ -1,0 +1,3 @@
+[Thu Dec 10 19:37:36.782259 2026] [mpm_event:notice] [pid 1443707:tid 1443707] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 19:37:36.782320 2026] [core:notice] [pid 1443707:tid 1443707] AH00094: Command line: 'httpd -f /tmp/qcs-bench-qprpcbfr/apache.conf -D FOREGROUND'
+[Thu Dec 10 19:41:58.605622 2026] [mpm_event:notice] [pid 1443707:tid 1443707] AH00491: caught SIGTERM, shutting down

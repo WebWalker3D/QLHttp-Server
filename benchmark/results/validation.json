@@ -1,0 +1,39 @@
+{
+  "loopback": {
+    "counts": {
+      "trial_rows": 372,
+      "failed_priming_attempts": 0,
+      "measured_requests": 19692,
+      "verified_requests": 19692
+    },
+    "errors": {}
+  },
+  "network": {
+    "counts": {
+      "trial_rows": 882,
+      "failed_priming_attempts": 0,
+      "measured_requests": 2250,
+      "verified_requests": 2250,
+      "recovery_probes": 36,
+      "verified_recovery_probes": 36
+    },
+    "errors": {}
+  },
+  "gallery": {
+    "trial_rows": 24,
+    "setup_failures": 0,
+    "verified_requests": 1728,
+    "request_errors": 0
+  },
+  "sustained": {
+    "trial_rows": 18,
+    "verified_requests": 637850,
+    "request_errors": 0
+  },
+  "bulk_loss": {
+    "trial_rows": 72,
+    "setup_failures": 0,
+    "verified_requests": 216,
+    "request_errors": 0
+  }
+}

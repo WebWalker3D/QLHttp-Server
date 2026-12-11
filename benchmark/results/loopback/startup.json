@@ -1,0 +1,269 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.09664096898632124,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs-static",
+      "ready_s": 0.09455202601384372,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/static.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.012798630981706083,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-a25yiis6",
+        "-c",
+        "/tmp/qcs-bench-a25yiis6/nginx.conf"
+      ]
+    },
+    {
+      "name": "fpm",
+      "ready_s": 0.031637398002203554,
+      "command": [
+        "php-fpm",
+        "-y",
+        "/tmp/qcs-bench-a25yiis6/fpm.conf",
+        "-F"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.01757823902880773,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-a25yiis6/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.050544912985060364,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/node/bin/node",
+        "/tmp/qcs-bench-a25yiis6/reference.mjs",
+        "/tmp/qcs-bench-a25yiis6/qcs/site",
+        "48245",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/bin/php-cgi",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/php.ini"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.10067486698972061,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs-static",
+      "ready_s": 0.09605514898430556,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/static.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.011236106045544147,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-a25yiis6",
+        "-c",
+        "/tmp/qcs-bench-a25yiis6/nginx.conf"
+      ]
+    },
+    {
+      "name": "fpm",
+      "ready_s": 0.03349567798431963,
+      "command": [
+        "php-fpm",
+        "-y",
+        "/tmp/qcs-bench-a25yiis6/fpm.conf",
+        "-F"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.017376880976371467,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-a25yiis6/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.04883698502089828,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/node/bin/node",
+        "/tmp/qcs-bench-a25yiis6/reference.mjs",
+        "/tmp/qcs-bench-a25yiis6/qcs/site",
+        "48245",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/bin/php-cgi",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/php.ini"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.1006423850194551,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs-static",
+      "ready_s": 0.09364218701375648,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/static.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.011194017017260194,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-a25yiis6",
+        "-c",
+        "/tmp/qcs-bench-a25yiis6/nginx.conf"
+      ]
+    },
+    {
+      "name": "fpm",
+      "ready_s": 0.03147417097352445,
+      "command": [
+        "php-fpm",
+        "-y",
+        "/tmp/qcs-bench-a25yiis6/fpm.conf",
+        "-F"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.017466499004513025,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-a25yiis6/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.04833724600030109,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/node/bin/node",
+        "/tmp/qcs-bench-a25yiis6/reference.mjs",
+        "/tmp/qcs-bench-a25yiis6/qcs/site",
+        "48245",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/bin/php-cgi",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/php.ini"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.09915614401688799,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs-static",
+      "ready_s": 0.0952090389910154,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-a25yiis6/qcs/static.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.01112643996020779,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-a25yiis6",
+        "-c",
+        "/tmp/qcs-bench-a25yiis6/nginx.conf"
+      ]
+    },
+    {
+      "name": "fpm",
+      "ready_s": 0.03397858497919515,
+      "command": [
+        "php-fpm",
+        "-y",
+        "/tmp/qcs-bench-a25yiis6/fpm.conf",
+        "-F"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.017432765976991504,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-a25yiis6/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.05251253902679309,
+      "command": [
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/node/bin/node",
+        "/tmp/qcs-bench-a25yiis6/reference.mjs",
+        "/tmp/qcs-bench-a25yiis6/qcs/site",
+        "48245",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/bin/php-cgi",
+        "/home/blaine/quantum-content-server-0.2.0-linux-x86_64/runtimes/php/php.ini"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 34336768,
+    "qcs-static": 34246656,
+    "nginx": 15925248,
+    "fpm": 60207104,
+    "apache": 8769536,
+    "node": 64716800
+  }
+}

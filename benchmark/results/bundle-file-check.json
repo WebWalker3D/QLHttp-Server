@@ -1,0 +1,10 @@
+{
+  "path": "runtimes/node/bin/node.real",
+  "sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01",
+  "size": 126891984,
+  "type": "file",
+  "actual_mode": "0o755",
+  "manifest_mode": "0o777",
+  "actual_size": 126891984,
+  "actual_sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+}

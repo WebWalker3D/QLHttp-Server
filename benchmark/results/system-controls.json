@@ -1,0 +1,19 @@
+{
+  "cpu_governors": {
+    "cpu0": "powersave",
+    "cpu1": "powersave",
+    "cpu10": "powersave",
+    "cpu11": "powersave",
+    "cpu2": "powersave",
+    "cpu3": "powersave",
+    "cpu4": "powersave",
+    "cpu5": "powersave",
+    "cpu6": "powersave",
+    "cpu7": "powersave",
+    "cpu8": "powersave",
+    "cpu9": "powersave"
+  },
+  "page_size_bytes": 4096,
+  "proc_cpu_clock_ticks_per_second": 100,
+  "ptrace_scope": 0
+}

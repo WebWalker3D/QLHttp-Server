@@ -1,0 +1,32 @@
+[
+  {
+    "scheme": "https",
+    "status": 200,
+    "http_version": 2,
+    "error": null,
+    "sha256": "ffeab5e0e47cdcf2743717baf407b0678f6eeb12dab175317a9fe36f55822241",
+    "response_bytes": 34,
+    "elapsed_s": 0.0023716260329820216,
+    "response_s": 0.002298,
+    "ttfb_s": 0.002247,
+    "connect_s": 8e-05,
+    "crypto_ready_s": 0.002093,
+    "pretransfer_s": 0.002111,
+    "connections": 1
+  },
+  {
+    "scheme": "h3",
+    "status": 200,
+    "http_version": 30,
+    "error": null,
+    "sha256": "ffeab5e0e47cdcf2743717baf407b0678f6eeb12dab175317a9fe36f55822241",
+    "response_bytes": 34,
+    "elapsed_s": 0.0016989120049402118,
+    "response_s": 0.001614,
+    "ttfb_s": 0.001558,
+    "connect_s": 0.00074,
+    "crypto_ready_s": 0.001311,
+    "pretransfer_s": 0.001386,
+    "connections": 1
+  }
+]

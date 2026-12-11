@@ -1,0 +1,12 @@
+[Thu Dec 10 19:12:48.985703 2026] [mpm_event:notice] [pid 1426044:tid 1426044] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 19:12:48.985757 2026] [core:notice] [pid 1426044:tid 1426044] AH00094: Command line: 'httpd -f /tmp/qcs-bench-a25yiis6/apache.conf -D FOREGROUND'
+[Thu Dec 10 19:12:49.052661 2026] [mpm_event:notice] [pid 1426044:tid 1426044] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 19:12:49.334076 2026] [mpm_event:notice] [pid 1426094:tid 1426094] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 19:12:49.334133 2026] [core:notice] [pid 1426094:tid 1426094] AH00094: Command line: 'httpd -f /tmp/qcs-bench-a25yiis6/apache.conf -D FOREGROUND'
+[Thu Dec 10 19:12:49.399240 2026] [mpm_event:notice] [pid 1426094:tid 1426094] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 19:12:49.677013 2026] [mpm_event:notice] [pid 1426139:tid 1426139] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 19:12:49.677068 2026] [core:notice] [pid 1426139:tid 1426139] AH00094: Command line: 'httpd -f /tmp/qcs-bench-a25yiis6/apache.conf -D FOREGROUND'
+[Thu Dec 10 19:12:49.741892 2026] [mpm_event:notice] [pid 1426139:tid 1426139] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 19:12:50.021162 2026] [mpm_event:notice] [pid 1426188:tid 1426188] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 19:12:50.021220 2026] [core:notice] [pid 1426188:tid 1426188] AH00094: Command line: 'httpd -f /tmp/qcs-bench-a25yiis6/apache.conf -D FOREGROUND'
+[Thu Dec 10 19:18:33.898183 2026] [mpm_event:notice] [pid 1426188:tid 1426188] AH00491: caught SIGTERM, shutting down

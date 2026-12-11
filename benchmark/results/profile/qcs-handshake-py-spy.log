@@ -1,0 +1,4 @@
+py-spy> Sampling process 101 times a second for 8 seconds. Press Control-C to exit.
+
+py-spy> Wrote raw flamegraph data to '/home/blaine/QLHttp-Server/benchmark/results/profile/qcs-handshake-server.stacks'. Samples: 121 Errors: 1
+py-spy> You can use the flamegraph.pl script from https://github.com/brendangregg/flamegraph to generate a SVG

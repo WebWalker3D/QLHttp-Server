@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: CPAL-1.0
+cryptography==51.0.1
+quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@151ffb7e9549465cb1704d0283c59fc696da2432
+matplotlib==3.10.8
+py-spy==0.4.2

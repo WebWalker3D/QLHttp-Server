@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/tmp/qcs-bench-venv/bin/py-spy",
+    "record",
+    "--pid",
+    "1441507",
+    "--native",
+    "--subprocesses",
+    "--format",
+    "raw",
+    "--rate",
+    "101",
+    "--duration",
+    "8",
+    "--output",
+    "/home/blaine/QLHttp-Server/benchmark/results/profile/qcs-8mib-server.stacks"
+  ],
+  "exit": 0,
+  "wall_s": 12.050803160003852,
+  "requests": [
+    {
+      "status": null,
+      "error": "TimeoutError: QLHttp request deadline; remote effects unconfirmed",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response_bytes": 0,
+      "elapsed_s": 12.050607312994543,
+      "response_s": null,
+      "ttfb_s": 0.04251464601838961,
+      "connect_s": null,
+      "crypto_ready_s": null,
+      "pretransfer_s": null,
+      "connections": 0,
+      "teardown_s": null
+    }
+  ]
+}

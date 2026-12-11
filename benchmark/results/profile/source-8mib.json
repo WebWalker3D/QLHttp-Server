@@ -1,0 +1,72 @@
+[
+  {
+    "status": 200,
+    "error": null,
+    "sha256": "d01dd8334132ef0e8988f20b07f3c95d24e98dde62a9329bf992ed7402e74a5f",
+    "response_bytes": 8388608,
+    "elapsed_s": 11.088581875956152,
+    "response_s": 11.078105372958817,
+    "ttfb_s": 0.09982337598921731,
+    "connect_s": null,
+    "crypto_ready_s": 0.035799178993329406,
+    "pretransfer_s": 0.04029951395932585,
+    "connections": 1,
+    "teardown_s": null
+  },
+  {
+    "status": 200,
+    "error": null,
+    "sha256": "d01dd8334132ef0e8988f20b07f3c95d24e98dde62a9329bf992ed7402e74a5f",
+    "response_bytes": 8388608,
+    "elapsed_s": 10.647356538975146,
+    "response_s": 10.636242037988268,
+    "ttfb_s": 0.029848137986846268,
+    "connect_s": null,
+    "crypto_ready_s": null,
+    "pretransfer_s": null,
+    "connections": 0,
+    "teardown_s": null
+  },
+  {
+    "status": 200,
+    "error": null,
+    "sha256": "d01dd8334132ef0e8988f20b07f3c95d24e98dde62a9329bf992ed7402e74a5f",
+    "response_bytes": 8388608,
+    "elapsed_s": 10.743158469966147,
+    "response_s": 10.732114780985285,
+    "ttfb_s": 0.030983620963525027,
+    "connect_s": null,
+    "crypto_ready_s": null,
+    "pretransfer_s": null,
+    "connections": 0,
+    "teardown_s": null
+  },
+  {
+    "status": 200,
+    "error": null,
+    "sha256": "d01dd8334132ef0e8988f20b07f3c95d24e98dde62a9329bf992ed7402e74a5f",
+    "response_bytes": 8388608,
+    "elapsed_s": 10.652153272007126,
+    "response_s": 10.641850304033142,
+    "ttfb_s": 0.023720244993455708,
+    "connect_s": null,
+    "crypto_ready_s": null,
+    "pretransfer_s": null,
+    "connections": 0,
+    "teardown_s": null
+  },
+  {
+    "status": 200,
+    "error": null,
+    "sha256": "d01dd8334132ef0e8988f20b07f3c95d24e98dde62a9329bf992ed7402e74a5f",
+    "response_bytes": 8388608,
+    "elapsed_s": 10.528121492010541,
+    "response_s": 10.517157073016278,
+    "ttfb_s": 0.023729582026135176,
+    "connect_s": null,
+    "crypto_ready_s": null,
+    "pretransfer_s": null,
+    "connections": 0,
+    "teardown_s": null
+  }
+]
