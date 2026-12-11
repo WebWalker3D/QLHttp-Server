@@ -1,6 +1,6 @@
 # Security model and operational boundaries
 
-QCS 0.2.0 is an alpha for explicitly provisioned peers. It has regression coverage and actual encrypted loopback tests; it has not undergone an independent audit or public-hosting qualification.
+QCS 0.2.1 is an alpha for explicitly provisioned peers. It has regression coverage and actual encrypted loopback tests; it has not undergone an independent audit or public-hosting qualification.
 
 ## Implemented boundaries
 

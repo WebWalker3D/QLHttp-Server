@@ -4,15 +4,15 @@
 
 [![License: CPAL-1.0](https://img.shields.io/badge/license-CPAL--1.0-blue)](LICENSE)
 [![QCS tests](https://github.com/WebWalker3D/QLHttp-Server/actions/workflows/tests.yml/badge.svg)](https://github.com/WebWalker3D/QLHttp-Server/actions/workflows/tests.yml)
-![Status: alpha](https://img.shields.io/badge/status-0.2.0%20alpha-orange)
+![Status: alpha](https://img.shields.io/badge/status-0.2.1%20alpha-orange)
 
 **Quantum Content Server** is the project name; **QLHttp-Server** is the repository name. QCS serves QLH1 application messages over authenticated QLS6 sessions. Quantum Leap provides encrypted transport, retransmission and stream flow control; QCS supplies routing, file serving and application execution.
 
-> **Current status: 0.2.0 alpha, for explicitly trusted peers.** QCS includes verified request uploads, reusable client sessions, bounded exchanges, static caching and byte ranges, PHP-CGI/CGI execution, and a Node application handler. The Linux bundle builder packages QCS, Python, Quantum Leap, PHP-CGI, Node, selected PHP extensions and their shared libraries together. Public-client admission and Feather's native `ql://` support remain external integration work. QLH1 is an upstream draft; this release implements the documented [QCS RAW profile](docs/QLH1_PROFILE.md). Public production hosting has not been qualified.
+> **Current status: 0.2.1 alpha, for explicitly trusted peers.** QCS includes verified request uploads, reusable client sessions, bounded exchanges, static caching and byte ranges, PHP-CGI/CGI execution, and a Node application handler. The Linux bundle builder packages QCS, Python, Quantum Leap, PHP-CGI, Node, selected PHP extensions and their shared libraries together. Public-client admission and Feather's native `ql://` support remain external integration work. QLH1 is an upstream draft; this release implements the documented [QCS RAW profile](docs/QLH1_PROFILE.md). Public production hosting has not been qualified.
 
 ## What works
 
-| Capability | Implementation in 0.2.0 | Boundary |
+| Capability | Implementation in 0.2.1 | Boundary |
 |---|---|---|
 | HTML, CSS, browser JavaScript, images, fonts, WASM assets | Static serving with MIME types, SHA-256 ETags, Last-Modified, conditional requests and single byte ranges | Entire selected file must fit the configured body cap |
 | PHP sites | PHP-CGI without PHP-FPM; forms, multipart bodies, cookies, sessions, redirects, directory indexes and optional front-controller fallback | Applications still need their required extensions, database and other services |
@@ -20,7 +20,7 @@
 | CGI and compiled Rust/C applications | Explicit CGI directory; bounded input/output and execution time | Interpreter-based CGI needs its interpreter; workers use the server's OS identity |
 | QLHttp requests | GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS through the reference client; verified bodies and ordered headers | RAW, known-length representations; no WebSocket/SSE or unbounded streaming |
 | Session reliability | Reusable client; exchange receipts, drain and cancellation handling; deadlines and buffer/active-request limits | One pinned peer and one authenticated association at a time |
-| Cryptography | Explicit **X25519 + ML-KEM-768 suite 2** using pinned Quantum Leap 6.2.3 and ML-DSA-65 identities | Legacy suite 1 is an explicit configuration choice; no automatic downgrade |
+| Cryptography | Explicit **X25519 + ML-KEM-768 suite 2** using pinned Quantum Leap 6.2.4 and ML-DSA-65 identities | Legacy suite 1 is an explicit configuration choice; no automatic downgrade |
 | Standalone Linux packaging | Frozen Python application plus PHP/Node executables, library closure, notices and SHA-256 manifest | Build and qualify for the target Linux/glibc platform; source installation is a separate option |
 
 A normal browser cannot open QCS yet. Use `qcs fetch` or the Python client until Feather supplies a native QLH1 integration. QCS does not expose an HTTP-over-TCP listener or silently downgrade to HTTP.
