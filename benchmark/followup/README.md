@@ -1,0 +1,51 @@
+# QLS6 transport follow-up
+
+The immutable Fedora baseline remains QCS commit `3e2dd04`. The matched source control for this round is Quantum Leap `a28cc4e`, with the QCS campaign client and its reusable receipt path. The previous frozen candidate is also retained as a control for the 200 ms check.
+
+## High-RTT diagnosis
+
+Source and frozen traces reproduced retransmission timeouts at 200 ms RTT with zero configured loss. Both receipt paths could encounter a timeout. Changing one polling cadence changes when the transport reaches the boundary, which explains why small receipt-only cohorts can disagree. Traces captured the server's `_send_one` hitting an expired write tick after sealing a record. The old path charged the record as sent and waited for its RTO before retrying. The selected changes keep the exact sealed bytes queued for the next tick, with no flight charge or attempt increment for a write that timed out. The ACK path also keeps authenticated feedback pending when its write tick expires. Tests force a write timeout and check both the retained state and the exact bytes on the next attempt.
+
+The 10 and 25 ms RTO margin experiments each verified 12 of 12 requests in the untraced 200 ms, zero-loss source check, as did the 1 ms control. The 10 ms margin reduced maximum successful response time from **2.791 s to 1.738 s** in that sample. The traced comparison recorded six sender RTOs with the control and four with 10 ms. The 25 ms experiment reached **2.659 s** at the maximum. The selected change uses 10 ms. The RTO floor, ceiling, attempt budget, replay windows and wire format remain the same.
+
+## Independent bulk experiments
+
+Each row used three trials with three verified 8 MiB responses per trial. CPU is the median trial's server CPU time per response.
+
+| Source variant | Verified goodput (MiB/s) | CPU per response (ms) |
+|---|---:|---:|
+| Control | 5.832 | 1,013.3 |
+| Cache oldest fast-loss candidate | 5.750 | 923.3 |
+| Defer stream frame assembly while blocked | 5.795 | 1,040.0 |
+| Bounded ready-feedback receive burst | 5.709 | 1,153.3 |
+| Cumulative-ACK prefix optimization, isolated repeat | 5.805 | 1,056.7 |
+
+The cache keeps the oldest eligible send time until feedback or recovery changes eligibility. It saves roughly **9% server CPU per response** in this probe, with similar goodput. Deferred frame construction, the feedback burst and cumulative-ACK prefix processing remain separate experiments. The burst probe changes polling order and still uses a receive syscall per datagram. It supplies no evidence that kernel receive batching would improve this workload.
+
+The pressure probe recorded scheduling blocks and time in blocking reads under each classification. In the traced 25 ms condition it attributed about **1.404 s** of blocking reads to a congestion-window block, **0.895 s** to pacing and **0.007 s** to stream credit. Instrumentation affects the absolute times. The faster pacing floor and smaller matched stream-credit experiments are diagnostic controls. Neither changes the selected limits or pacing.
+
+## Rust timing without startup or close linger
+
+The experimental drivers timed the verified request loop after establishing the hybrid QLS6 association, and stopped the clock before close. The peers, workloads and suite matched. Two 8 MiB streams took **5.615 s** with Python at both ends and **5.981 s** with Rust at both ends, at the median of two measured trials. The Rust direct-mode probe was faster for small transport messages. QCS uses streams. These results qualify the existing native transport behavior and do not measure a Python binding.
+
+[In-driver timing records](native-timed.jsonl) · [Initial pressure trials](pressure-trials.jsonl)
+
+## Reproduction
+
+Run each variant separately in the existing private namespace helper. The variant source checkout precedes any installed Quantum Leap package on `PYTHONPATH`. Keep the cryptography package, host CPU policy and QCS revision fixed.
+
+```bash
+benchmark/ns-run.sh env "PYTHONPATH=$qcs:$ql_variant" "$python" \
+  benchmark/followup/receipt_trace.py --checkout "$qcs" --bundle "$frozen_control" \
+  --source-server --trial 1 --label control --out "$output/trace-control"
+
+benchmark/ns-run.sh env "PYTHONPATH=$qcs:$ql_variant" "$python" \
+  benchmark/campaign/probe.py --bundle "$frozen_control" --label variant
+
+benchmark/ns-run.sh env "PYTHONPATH=$qcs:$ql_variant" "$python" \
+  benchmark/followup/pressure.py --bundle "$frozen_control" --out "$output/pressure"
+```
+
+The old-path receipt trace uses `--legacy-receipt`. Uninstrumented controls use `--no-trace`. The Rust timing driver is on Quantum Leap branch `experiment/qls6-in-process-timing`. Run its `tools/session_performance.py` with the release binary and same timing checkout as `--python-source` and `--size 8388608 --trials 2`. The Python and Rust in-driver timers use the same event boundaries.
+
+The trace payloads are gzip-compressed JSON. The underlying QCS and Quantum Leap projects retain their existing CPAL-1.0 licenses and notices. [QCS license](../../LICENSE)
