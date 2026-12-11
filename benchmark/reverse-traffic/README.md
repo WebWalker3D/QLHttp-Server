@@ -19,6 +19,17 @@ The Rust patched trials ranged from **96.35 to 103.69 MiB/s** with zero reported
 
 [Prior Python](kit-python-prior.txt) · [Exact supplied Python](kit-python-supplied.txt) · [Prior Rust](kit-rust-control.txt) · [Integrated Rust](kit-rust-reverse.txt)
 
+The suite-2 CLI fixture verified all 24 measured trials, with three trials
+per direct/stream and sender/receiver combination. For the two 8 MiB
+streams per association, median end-to-end times were **6.29 s** for
+Python/Python and **6.48 s** for Rust/Rust. The CLI wall measurement includes
+client startup and association teardown. Both stream drivers queue at most
+32,000 bytes per stream per 10 ms tick, capping them near 6.1 MiB/s for two
+streams when feedback does not return an application event. The pre-change
+driver measured 6.21 s and 6.55 s, respectively. The candidate received
+512 reverse records for the stream cohort, down from 16,782.
+[Suite-2 8 MiB trials](hybrid-native-bulk.jsonl)
+
 ## QCS
 
 QCS queued one 64 KiB DATA frame before a QLS6 poll with a 10 ms tick. When bulk receive feedback generated no application event, the sender could wait out that tick before refilling. This yields about **6.25 MiB/s** at one frame per full tick and can obscure otherwise substantial transport gains. The QLH1 experiment allows up to eight DATA frames per exchange per pump pass. Transport enqueue backpressure still stops the refill, and the code still sends DATA only after BODY_READY and verifies the same END and receipt commitments.
@@ -89,7 +100,9 @@ The sustained comparator run recorded one HTTP/3 libcurl error and retained it.
 The standard QCS impairment grid verified **365 of 375** measured requests
 across 147 trial rows. Both the immutable baseline and the prior candidate
 verified **375 of 375**. The ten errors were fresh JSON associations at
-3% configured loss, two at each of 10, 25, 50, 100 and 200 ms RTT. The client
+3% configured loss, two at each of 10, 25, 50, 100 and 200 ms RTT. The grid
+reuses the same three seeds across RTT conditions, and those failures
+clustered in the first and third seeds. The client
 reported `_FlightTimeout: handshake write timed out` at its 3-second deadline.
 The error text can arise when a handshake retry reaches the deadline. These
 runs do not identify a failed socket write as the root cause.
