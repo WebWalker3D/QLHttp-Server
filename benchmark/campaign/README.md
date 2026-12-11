@@ -68,6 +68,27 @@ The QLH1 BODY_READY gate provides explicit receiver acceptance for a response bo
 
 The current timer heap covers RTO deadlines. Fast-loss evidence scans, per-packet writes and stream credit are separate performance questions. The baseline flow-control and replay budgets remain in force. A wider window or changed pacing requires a new impairment comparison that also measures retransmissions, memory and recovery.
 
+## Selected frozen bundle against `3e2dd04`
+
+The repeated loopback matrix verified **19,692 requests** with zero measured errors. The candidate reached the JSON call and launcher targets. The 8 MiB bulk target remains open.
+
+| QCS workload | Baseline | Selected candidate |
+|---|---:|---:|
+| Reused JSON client-call P50 | 15.30 ms | **4.82 ms** |
+| Reused JSON verified response P50 | 4.59 ms | **3.34 ms** |
+| Reused JSON request rate | 65.1 req/s | **208.2 req/s** |
+| Cold JSON crypto-ready P50 | 27.95 ms | 28.04 ms |
+| 8 MiB verified goodput | 4.77 MiB/s | **5.59 MiB/s** |
+| 8 MiB CPU time per verified request | 1,468 ms | **1,190 ms** |
+| PHP compute response P50 | 77.74 ms | **23.35 ms** |
+| Form response P50 | 82.70 ms | **23.71 ms** |
+| 256 KiB multipart response P50 | 136.40 ms | **69.55 ms** |
+| Node compute response P50 | 112.93 ms | **55.12 ms** |
+
+Candidate idle QCS RSS was **34.36 MiB**, up from **32.75 MiB**. The 8 MiB cell peaked at **88.08 MiB**, up from **86.28 MiB**. The Node cell peaked at **117.69 MiB**, up from **114.40 MiB**. These figures are process-tree observations across two Python builds. The release stream/body limits and cryptographic record budgets are unchanged. The RTO heap is bounded by the pending-record window, including its periodic compaction allowance.
+
+The benchmark daemon restarted after the four 10 ms impairment scenarios completed. Those 162 trial rows were retained. The remaining network scenarios were run in a new private namespace with `--skip-scenarios 4`, advancing the seeded shuffle through the completed scenarios. The two run segments retain separate deployment metadata and traffic-control logs. The aggregated network results use both segments in schedule order.
+
 ## Reproduction
 
 Use the QCS benchmark's `ns-run.sh` for timing. Use Quantum Leap `v6.2.3` and QLHttp-Server `3e2dd04` as separate source checkouts for the controls. Compile the Rust executable with `cargo build --release --locked` using the repository toolchain.
