@@ -1,8 +1,8 @@
 # QLS6 reverse traffic and QLH1 response refills
 
-The two supplied files came from Downloads. Their SHA-256 values are in [input-sha256.txt](input-sha256.txt). The exact patch applies to Quantum Leap v6.2.3 on `experiment/qls6-supplied-patch` at `9729820`. The integration experiments start from the local tested transport at `b0945ac` and retain its retry of the exact sealed record on a subsequent polling tick. The imported Rust changes also received that behavior. The original QCS and Quantum Leap campaign branches remain available as baselines.
+The two supplied files came from Downloads. The patch credits Claude Opus 5.5 and carries original commit ID `9057ff9892f43bc600e7f2df329832cf371b79b0`. Their SHA-256 values are in [input-sha256.txt](input-sha256.txt). The exact patch applies to Quantum Leap v6.2.3 on `experiment/qls6-supplied-patch` at `9729820`. The integration experiments start from the local tested transport at `b0945ac` and retain its retry of the exact sealed record on a subsequent polling tick. The imported Rust changes also received that behavior. The original QCS and Quantum Leap campaign branches remain available as baselines.
 
-Fedora reported both kernel socket-buffer ceilings at **4 MiB**. No host sysctl values were changed. The UDP buffer experiment requests buffers per leased socket and restores the caller's values on release. Rust uses its own owned carrier sockets. On Linux the reported kernel allocation ceiling can be twice the requested socket buffer size. The QLS6 application credit, record limits, handshake, and wire encoding are unchanged.
+Fedora reported both kernel socket-buffer ceilings at **4 MiB**. No host sysctl values were changed. The UDP buffer experiment requests buffers per leased socket and restores the caller's values on release. Rust uses its own owned carrier sockets. On Linux the reported kernel allocation ceiling can be twice the requested socket buffer size. The larger kernel queue bounds are outside the application RSS measurements. The QLS6 application credit, record limits, handshake, and wire encoding are unchanged.
 
 ## Standalone transport kit
 
@@ -23,16 +23,175 @@ The Rust patched trials ranged from **96.35 to 103.69 MiB/s** with zero reported
 
 QCS queued one 64 KiB DATA frame before a QLS6 poll with a 10 ms tick. When bulk receive feedback generated no application event, the sender could wait out that tick before refilling. This yields about **6.25 MiB/s** at one frame per full tick and can obscure otherwise substantial transport gains. The QLH1 experiment allows up to eight DATA frames per exchange per pump pass. Transport enqueue backpressure still stops the refill, and the code still sends DATA only after BODY_READY and verifies the same END and receipt commitments.
 
-| QCS source variant, 8 MiB | Verified goodput (MiB/s) |
-|---|---:|
-| Prior QCS and prior transport | 5.75 |
-| Prior QCS and credit coalescing only | 5.77 |
-| Prior QCS and the complete unbuffered transport experiment | 5.72 |
-| Bounded QCS refill with prior transport | 6.95 |
-| Bounded refill with reverse-traffic and pacing changes | 12.92 |
-| Bounded refill plus Python UDP buffer requests | 12.71 |
-| Bounded refill, UDP buffers and charged-record index | 13.34 |
+| QCS source variant, 8 MiB | Verified goodput (MiB/s) | JSON client-call P50 (ms) |
+|---|---:|---:|
+| Prior QCS and prior transport | 5.76 | 4.46 |
+| Prior QCS and credit coalescing | 5.78 | 4.19 |
+| Prior QCS plus lazy feedback sealing | 5.78 | 4.16 |
+| Prior QCS plus single-pass scheduler | 5.75 | 3.96 |
+| Prior QCS plus rate-bounded pacing | 5.74 | 3.99 |
+| Bounded QCS refill with prior transport | 6.97 | 4.46 |
+| Bounded refill with reverse-traffic and pacing changes | 13.01 | 4.04 |
+| Bounded refill plus Python UDP buffer requests | 12.79 | 3.91 |
+| Bounded refill, UDP buffers and charged-record index | 13.42 | 4.12 |
 
-Each source row uses three trials of three verified 8 MiB requests. Both original-server QCS variants also verified all 12 requests in an alternating 200 ms, zero-loss comparison. The median stayed near 0.79 seconds. [High RTT source check](high-rtt.jsonl)
+Each source row uses three trials of three verified 8 MiB requests and
+180 verified JSON requests. Bulk goodput is the median of the three
+trial rates, calculated as 24 MiB divided by total client-call time. Both original-server QCS variants also verified all 12 requests in an alternating 200 ms, zero-loss comparison. The median stayed near 0.79 seconds. [High RTT source check](high-rtt.jsonl)
 
 The socket and index differences on this machine are small in QCS compared with the combined effect of response refills and reduced reverse traffic. The 50 MiB/s result for Rust qualifies the transport fixture and leaves the Python-to-Rust integration overhead unmeasured. The binding remains separate from this experiment.
+
+## Frozen loopback
+
+The hybrid-suite frozen candidate verified all **2,799** measured QCS
+loopback responses in **54** trial rows. The server retained its existing
+single-peer, single-association architecture. The loopback comparisons
+below use the same workload definitions and three measured trials per
+cohort.
+
+| Reused QCS workload | Fedora baseline `3e2dd04` | Previous candidate | Refill plus indexed transport |
+|---|---:|---:|---:|
+| 8 MiB goodput | 4.77 MiB/s | 5.80 MiB/s | **13.21 MiB/s** |
+| 8 MiB response P99 | 1,857.58 ms | 1,412.24 ms | **626.84 ms** |
+| 8 MiB server CPU per response | 1,468 ms | 1,032 ms | **490 ms** |
+| 8 MiB interface TX bytes per verified response | 10,291,350 | 10,253,288 | **9,281,394** |
+| 8 MiB peak server-tree RSS | 86.28 MiB | 86.22 MiB | **82.82 MiB** |
+| 1 MiB goodput | 4.39 MiB/s | 5.53 MiB/s | **12.33 MiB/s** |
+| JSON client-call P50 | 15.30 ms | 4.80 ms | **4.02 ms** |
+
+The original frozen bundle and the two candidate builds use different
+Python toolchains. The source A/B runs above provide the attribution
+control. The candidate passed bundle verification and its six encrypted
+suite-2 checks for static, HEAD, range, conditional, PHP and Node
+responses. [Build and verification log](frozen-build.txt)
+
+Fresh JSON crypto-ready P50 was 27.97 ms against 27.79 ms for the prior
+candidate. Form and fresh Node worker request client-call P50s were 25.38
+and 60.39 ms respectively. The earlier native launcher measured 0.35 ms
+incremental overhead with the same tested limits and environment controls,
+and the candidate carries that launcher. The executable bits on the bundled
+Node binary were 0755. Idle process-tree RSS was 35.30 MiB, against 33.98
+MiB in the prior candidate. Allocated bundle size was 302,841,856 bytes,
+up 4,096 bytes from the prior candidate. [Launcher trials](../campaign/launcher.jsonl)
+· [Footprint](frozen/footprint.json) · [Static figure](frozen/loopback-static.svg)
+
+## Network qualification
+
+The standard QCS impairment grid verified **365 of 375** measured requests
+across 147 trial rows. Both the immutable baseline and the prior candidate
+verified **375 of 375**. The ten errors were fresh JSON associations at
+3% configured loss, two at each of 10, 25, 50, 100 and 200 ms RTT. The client
+reported `_FlightTimeout: handshake write timed out` at its 3-second deadline.
+The error text can arise when a handshake retry reaches the deadline. These
+runs do not identify a failed socket write as the root cause.
+
+All reused requests in the standard grid verified. All three interrupted
+responses and all six subsequent recovery probes also verified. Median
+interrupted operation time was **805.5 ms**, from **807.1 ms** in the prior
+candidate. The outage lasted 250 ms at 50 ms configured RTT.
+
+| 1 MiB, 25 ms RTT, zero configured loss | Fedora baseline | Prior candidate | Refill plus indexed transport |
+|---|---:|---:|---:|
+| 10 Mbit/s cap | 0.66 MiB/s | 0.73 MiB/s | **0.85 MiB/s** |
+| 50 Mbit/s cap | 0.82 MiB/s | 2.72 MiB/s | 2.61 MiB/s |
+| 100 Mbit/s cap | 1.43 MiB/s | 3.04 MiB/s | **3.29 MiB/s** |
+
+The candidate’s established JSON client-call median ranged from 44.67 ms at
+10 ms RTT to 805.67 ms at 200 ms RTT, both at zero configured loss. The refill
+does not change QLH1’s response body authorization and receipt sequence.
+[Network trials](frozen/network/trials.jsonl.gz) · [RTT figure](frozen/network-rtt.svg)
+
+The independently seeded 25 ms RTT bulk-loss sweep verified all
+36 measured 1 MiB responses. Candidate goodput at 0%, 0.1%, 1%, and 3%
+configured loss was **3.56, 3.34, 0.49, and 0.21 MiB/s**, respectively.
+The baseline measured **1.37, 0.79, 0.41, and 0.21 MiB/s**. The raw
+netem records retain the actual drops per trial. [Bulk loss figure](frozen/network-bulk-loss.svg)
+
+## Follow-up priorities
+
+1. Qualify fresh suite-2 handshakes under loss before promoting the candidate.
+   Keep independent client and server controls. Retain the existing handshake
+   budgets and deadlines while isolating the cause.
+2. Test a narrow in-process Rust session adapter. The current Rust session
+   borrows its carrier for the association lifetime. An adapter should own
+   both objects behind one handle and preserve single-owner operation. Map
+   event polling, bounded enqueue and backpressure, finish/reset, drain,
+   close/release, and failure state to QCS’s existing transport interface.
+   Measure the adapter with both sides of the actual frozen QCS build.
+3. Keep QLH1 BODY_READY on the current wire. It authorizes nonempty body
+   transfer after the receiver has validated the head and applied its
+   reservation policy. An explicit protocol revision could negotiate bounded
+   response pre-authorization and fall back to the existing exchange when
+   credit is unavailable. Test cancellation, rejection, memory bounds, and
+   receipt integrity before comparing latency.
+
+## Reproduction
+
+Use local worktrees from the commits below. The two standalone kit runs use the
+provided ZIP identified by SHA-256 above. The kit's Python driver verifies
+SHA-256 and its Rust example compares the complete payload byte for byte. The
+default Rust congestion window starts at 12,000 bytes and is capped at 8 MiB.
+Python starts at 1,200 bytes and caps at 1 MiB. Compare before and after within
+each implementation. The standalone figures do not isolate a language effect.
+
+| QCS | Quantum Leap | Experiment |
+|---|---|---|
+| `f7941a7` | `b0945ac` | Prior campaign control |
+| `f7941a7` | `dd7cbbe` | Credit coalescing |
+| `f7941a7` | `f78ad6f` | Adds lazy feedback sealing |
+| `f7941a7` | `9a9f4c0` | Adds single-pass scheduler |
+| `f7941a7` | `5724c40` | Adds rate-bounded pacing |
+| `f335c19` | `b0945ac` | Application refill alone |
+| `f335c19` | `d02adef` | Refill with transport changes |
+| `f335c19` | `9525bb4` | Adds leased socket buffers |
+| `f335c19` | `0f37101` | Adds the charged-flight index |
+
+```bash
+# Run in the QCS campaign report checkout.
+runner=$PWD/benchmark/ns-run.sh
+
+"$runner" env "PYTHONPATH=$qcs_variant:$ql_variant" "$python" \
+    benchmark/campaign/probe.py --bundle "$baseline_bundle" --label "$label"
+
+"$runner" "$python" -I "$kit/qls6_bench.py" "$ql_variant" --mib 8 --trials 3
+# In a disposable Rust worktree, copy the supplied .rs to examples/ and build it.
+cp "$kit/qls6_bench.rs" "$ql_variant/examples/"
+cargo build --manifest-path "$ql_variant/Cargo.toml" --release --locked --example qls6_bench
+"$runner" bash "$kit/rust_bench.sh" "$ql_variant" 8 3
+
+# Install the selected Python sources into the freeze virtual environment.
+"$freeze_python" -m pip install --no-deps --force-reinstall "$ql_variant" "$qcs_variant"
+(
+    cd "$qcs_variant"
+    "$freeze_python" benchmark/campaign/freeze_candidate.py \
+        --bundle "$baseline_bundle" --ql "$ql_variant" --out "$bundle"
+)
+"$bundle/bin/qcs" verify-bundle
+
+"$runner" "$freeze_python" benchmark/run.py --bundle "$bundle" --out "$out/loopback" --endpoints qcs
+"$runner" "$freeze_python" benchmark/run.py --bundle "$bundle" --out "$out/network" --endpoints qcs --phase network
+"$runner" "$freeze_python" benchmark/run.py --bundle "$bundle" --out "$out/bulk-loss" --endpoints qcs --phase network --loss-check
+"$runner" "$freeze_python" benchmark/run.py --bundle "$bundle" --out "$out/gallery" --endpoints qcs --gallery
+"$runner" "$freeze_python" benchmark/sustain.py --bundle "$bundle" --out "$out/sustained"
+"$python" benchmark/summarize.py "$out"
+"$python" benchmark/reverse-traffic/validate_candidate.py "$out" > "$out/validation.json"
+"$python" benchmark/campaign/compare.py benchmark/results "$out" --endpoints qcs
+
+# Shared suite-2 direct and stream CLI fixtures with cryptographic verification.
+(
+    cd "$ql_variant"
+    cargo build --release --locked
+    "$runner" "$python" tools/session_performance.py --binary target/release/quantum-leap \
+        --python-source "$ql_variant" --size 8388608
+    "$runner" "$python" tools/session_performance.py --binary target/release/quantum-leap \
+        --python-source "$ql_variant" --size 262144 --network --trials 2
+)
+```
+
+The original Fedora benchmark remains available at `3e2dd04`. This rerun
+targets the affected QCS endpoint and uses the original workload definitions
+and network schedule. The frozen overlay's version strings remain those of
+the original packaging. Identify this experiment by its two source commits
+and build log.
+
+The campaign harness, results and documentation are under [CPAL-1.0](../../LICENSE).

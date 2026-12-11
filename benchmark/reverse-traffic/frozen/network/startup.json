@@ -1,0 +1,18 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.09431753703393042,
+      "command": [
+        "/tmp/qcs-reverse-traffic-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-ubfrwrwd/qcs/server.toml"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 36859904
+  }
+}

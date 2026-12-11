@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CPAL-1.0
-"""Recheck the 200 ms, zero configured loss, reused 64 KiB cell."""
+"""Recheck an individual cell from the network matrix."""
 import argparse
 import json
 import os
@@ -16,6 +16,10 @@ def main():
     parser.add_argument("--label", required=True)
     parser.add_argument("--trial", required=True, type=int)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--rtt-ms", type=int, default=200)
+    parser.add_argument("--loss-percent", type=float, default=0)
+    parser.add_argument("--workload", default="64k.bin")
+    parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     if os.environ.get("QCS_BENCH_NETNS") != os.readlink("/proc/self/ns/net"):
         parser.error("invoke using benchmark/ns-run.sh")
@@ -31,10 +35,10 @@ def main():
         dep.prepare()
         try:
             pid = dep.launch("qcs", *dep.commands()["qcs"])
-            network = Network(200, 0)
+            network = Network(args.rtt_ms, args.loss_percent)
             network.apply(46321 + args.trial)
             endpoint = next(ep for ep in ENDPOINTS if ep.name == "qcs")
-            row = benchmark_trial(endpoint, dep, [pid], "64k.bin", False,
+            row = benchmark_trial(endpoint, dep, [pid], args.workload, args.fresh,
                                   network, args.trial,
                                   SimpleNamespace(timeout=12, network_timeout=3, smoke=False, seed=46321))
             row["variant"] = args.label

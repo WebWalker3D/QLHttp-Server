@@ -1,0 +1,27 @@
+diff --git a/src/session.rs b/src/session.rs
+index cfc0661..8f6fc2d 100644
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -464,10 +464,10 @@ impl<'a> Connection<'a> {
+             schedule: 0,
+             last_channel: [u64::MAX; 3],
+             control_burst: 0,
+-            cwnd: 10. * SMSS,
+-            threshold: 8. * 1024. * 1024.,
++            cwnd: SMSS,
++            threshold: 1024. * 1024.,
+             flight: 0,
+-            tokens: 2. * SMSS,
++            tokens: SMSS,
+             refilled: now,
+             srtt: None,
+             latest_rtt: None,
+@@ -1171,7 +1171,7 @@ impl<'a> Connection<'a> {
+             let growth = growth as f64;
+             let slow = (self.threshold - self.cwnd).max(0.).min(growth);
+             self.cwnd += slow;
+-            self.cwnd = (self.cwnd + SMSS * (growth - slow) / self.cwnd).min(8. * 1024. * 1024.);
++            self.cwnd = (self.cwnd + SMSS * (growth - slow) / self.cwnd).min(1024. * 1024.);
+         }
+         let oldest = self.pending.first_key_value().map_or(next, |(&n, _)| n);
+         if self.recovery.is_some_and(|end| oldest > end) {

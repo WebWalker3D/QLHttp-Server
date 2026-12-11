@@ -1,0 +1,20 @@
+{
+  "installed_baseline": {
+    "path": "/home/blaine/quantum-content-server-0.2.0-linux-x86_64",
+    "logical_bytes": 300590473,
+    "allocated_bytes": 301068288,
+    "node_real_mode": "0o755"
+  },
+  "prior_candidate": {
+    "path": "/tmp/qcs-followup-final",
+    "logical_bytes": 302314084,
+    "allocated_bytes": 302837760,
+    "node_real_mode": "0o755"
+  },
+  "refill_candidate": {
+    "path": "/tmp/qcs-reverse-traffic-candidate",
+    "logical_bytes": 302315966,
+    "allocated_bytes": 302841856,
+    "node_real_mode": "0o755"
+  }
+}

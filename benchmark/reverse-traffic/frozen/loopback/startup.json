@@ -1,0 +1,48 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.11180499603506178,
+      "command": [
+        "/tmp/qcs-reverse-traffic-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-v7qyfb6s/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.10996250796597451,
+      "command": [
+        "/tmp/qcs-reverse-traffic-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-v7qyfb6s/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.09433204401284456,
+      "command": [
+        "/tmp/qcs-reverse-traffic-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-v7qyfb6s/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs",
+      "ready_s": 0.0945737169822678,
+      "command": [
+        "/tmp/qcs-reverse-traffic-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-v7qyfb6s/qcs/server.toml"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 37011456
+  }
+}

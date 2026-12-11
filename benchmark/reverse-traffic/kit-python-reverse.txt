@@ -1,0 +1,4 @@
+trial 0: ok=True goodput=11.00 MiB/s elapsed=0.728s server_cpu=467ms (58 ms/MiB) client_cpu=512ms srv_tx=8418 srv_rx=258 cli_tx=257 cli_rx=8418 retx=60 timeouts=1 cwnd=72872 srtt=2.96ms
+trial 1: ok=True goodput=11.28 MiB/s elapsed=0.709s server_cpu=466ms (58 ms/MiB) client_cpu=494ms srv_tx=8418 srv_rx=258 cli_tx=257 cli_rx=8418 retx=108 timeouts=1 cwnd=56306 srtt=2.07ms
+trial 2: ok=True goodput=15.64 MiB/s elapsed=0.511s server_cpu=476ms (59 ms/MiB) client_cpu=487ms srv_tx=8418 srv_rx=258 cli_tx=257 cli_rx=8418 retx=38 timeouts=0 cwnd=73007 srtt=1.73ms
+median goodput 11.28 MiB/s; median server CPU 58 ms/MiB
