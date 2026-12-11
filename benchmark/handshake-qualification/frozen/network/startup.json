@@ -1,0 +1,18 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.11956480902153999,
+      "command": [
+        "/tmp/qcs-handshake-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-bh4v9oc6/qcs/server.toml"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 36589568
+  }
+}

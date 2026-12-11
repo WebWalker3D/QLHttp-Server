@@ -31,7 +31,46 @@ verified 23/28 measured requests, and the faster retry client at `103e5bc`
 verified 28/28. Both clients verified all 14 priming calls. Their source builds
 also differ in the later UDP buffer and charged-record index changes, so this
 cohort is supporting evidence for the direct dropped-fragment regression.
-[Paired seeds](paired-seeds.jsonl)
+[Exploratory paired seeds](paired-seeds.jsonl)
+
+A second paired run compared `0f37101` and `103e5bc` exactly, holding the
+frozen server, workload, seed, deadline and other client settings fixed.
+Over six seeds, the prior client verified 8/12 requests and the repaired
+client verified 12/12. Median call time including timeouts was 1.38 s
+before and 0.79 s after. The slowest repaired call took 2.69 s.
+[Exact paired seeds](exact-paired-seeds.jsonl)
+
+## Fedora qualification
+
+The frozen hybrid-suite candidate verified **375 of 375** measured requests
+in the original QCS impairment matrix, up from **365 of 375**. All
+**30 of 30** fresh requests at 3% loss verified over the 10–200 ms RTT
+grid, compared with 20 of 30 before the retry change. All three interrupted
+requests and six recovery probes verified. Median interrupted operation time
+was 807.0 ms under the 250 ms outage at 50 ms RTT. The 1 MiB goodput results
+at the three bandwidth caps stayed within 0.01 MiB/s of the prior candidate.
+The independent 25 ms bulk-loss sweep verified all 36 responses, and the
+gallery verified 216 objects. Bulk goodput at 1% and 3% configured loss was
+0.486 and 0.216 MiB/s.
+
+The frozen loopback run verified **2,799 of 2,799** responses. Established
+JSON client-call P50 was **4.51 ms**, against 4.02 ms in the prior candidate.
+Verified 8 MiB goodput was **12.07 MiB/s**, against 13.21 MiB/s in the
+prior frozen run and 4.77 MiB/s at the immutable baseline. In the alternating source probe, median 8 MiB trial goodput was
+12.86 and 11.55 MiB/s in the two prior runs, and 12.50 and 11.18 MiB/s
+in the two repaired runs. The observed ranges overlap. Across those
+same controls, all 36 bulk and 720 JSON requests verified. The four
+JSON client-call medians were between 4.32 and 4.41 ms.
+[Alternating source probes](loopback-paired.jsonl)
+
+The standalone sustained rerun verified 2,181 requests at 145.3 req/s.
+A same-environment alternating control verified all 4,236 sustained
+requests across four five-second windows. The prior candidate ran at
+213.1 and 211.3 req/s, and the repaired candidate at 212.9 and 209.6 req/s.
+Median client-call latencies were 4.39–4.43 ms in those controls. The paired
+results put the isolated sustained rerun into context.
+[Paired sustained trials](sustained-paired) · [Validation counts](frozen/validation.json)
+[Network summary](frozen/network.csv) · [Loopback summary](frozen/loopback.csv)
 
 ## Reproduce the seeded trace
 
@@ -54,7 +93,9 @@ qualify a rebuilt overlay. The benchmark harness and results use [CPAL-1.0](../.
 ## Regression and portable bundle
 
 Quantum Leap ran 542 Python tests with six skips. Rust passed 177 tests
-with one privileged raw-carrier test ignored. The QCS application passed all
+with one privileged raw-carrier test ignored. Dedicated privileged runs
+passed the 27 Python carrier tests and the Rust raw-fragmentation test.
+Suite-2 direct interop also passed both directions on raw IP protocol 253. The QCS application passed all
 143 tests with bundled PHP. The separate portable-builder regression suite
 passed all 11 tests. Cross-language streams verified under suites 1 and 2
 with injected faults. The direct request also verified in both directions
