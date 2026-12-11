@@ -75,6 +75,15 @@ MiB in the prior candidate. Allocated bundle size was 302,841,856 bytes,
 up 4,096 bytes from the prior candidate. [Launcher trials](../campaign/launcher.jsonl)
 · [Footprint](frozen/footprint.json) · [Static figure](frozen/loopback-static.svg)
 
+The gallery verified all 216 QCS object responses and brought page-operation
+P50 from 228.25 ms at the immutable baseline to 64.91 ms. The sustained
+test verified 3,346 QCS requests at **224.8 req/s**, against **61.2 req/s**
+at baseline. Established response P99, excluding the first request on each
+scheduled new association, was **3.54 ms**, against **6.54 ms** at baseline.
+Including all those association rollovers, candidate P99 was **30.41 ms**.
+The sustained comparator run recorded one HTTP/3 libcurl error and retained it.
+[Gallery](frozen/gallery.csv) · [Sustained run](frozen/sustained.csv)
+
 ## Network qualification
 
 The standard QCS impairment grid verified **365 of 375** measured requests
@@ -106,6 +115,20 @@ The independently seeded 25 ms RTT bulk-loss sweep verified all
 configured loss was **3.56, 3.34, 0.49, and 0.21 MiB/s**, respectively.
 The baseline measured **1.37, 0.79, 0.41, and 0.21 MiB/s**. The raw
 netem records retain the actual drops per trial. [Bulk loss figure](frozen/network-bulk-loss.svg)
+
+## Regression and interoperability checks
+
+Quantum Leap ran 541 Python tests with six skips. Rust passed 177 tests
+with one raw-carrier test ignored in the serial run. An earlier parallel Rust
+run hit a file-lock error in the resume/truncation test. Both logs are preserved.
+QCS passed its source suite and the frozen build’s six encrypted self-tests.
+The stream interop harness verified both directions under both crypto suites
+with seeded dropped, delayed, corrupted, and duplicated records. It also
+exercised recovery from a dropped bootstrap READY.
+
+[Python tests](ql-python-tests.txt) · [Serial Rust tests](ql-rust-tests-serial.txt)
+· [Parallel Rust run](ql-rust-tests.txt) · [Suite 1](interop-suite-1.txt)
+· [Suite 2](interop-suite-2.txt)
 
 ## Follow-up priorities
 
