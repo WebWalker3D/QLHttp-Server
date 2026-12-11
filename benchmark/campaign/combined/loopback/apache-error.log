@@ -1,0 +1,12 @@
+[Thu Dec 10 20:33:59.105511 2026] [mpm_event:notice] [pid 1460111:tid 1460111] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 20:33:59.105573 2026] [core:notice] [pid 1460111:tid 1460111] AH00094: Command line: 'httpd -f /tmp/qcs-bench-suzgftay/apache.conf -D FOREGROUND'
+[Thu Dec 10 20:33:59.172367 2026] [mpm_event:notice] [pid 1460111:tid 1460111] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 20:33:59.453533 2026] [mpm_event:notice] [pid 1460158:tid 1460158] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 20:33:59.453584 2026] [core:notice] [pid 1460158:tid 1460158] AH00094: Command line: 'httpd -f /tmp/qcs-bench-suzgftay/apache.conf -D FOREGROUND'
+[Thu Dec 10 20:33:59.518152 2026] [mpm_event:notice] [pid 1460158:tid 1460158] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 20:33:59.790210 2026] [mpm_event:notice] [pid 1460206:tid 1460206] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 20:33:59.790265 2026] [core:notice] [pid 1460206:tid 1460206] AH00094: Command line: 'httpd -f /tmp/qcs-bench-suzgftay/apache.conf -D FOREGROUND'
+[Thu Dec 10 20:33:59.859148 2026] [mpm_event:notice] [pid 1460206:tid 1460206] AH00491: caught SIGTERM, shutting down
+[Thu Dec 10 20:34:00.128505 2026] [mpm_event:notice] [pid 1460255:tid 1460255] AH00489: Apache/2.4.71 (Fedora Linux) configured -- resuming normal operations
+[Thu Dec 10 20:34:00.128560 2026] [core:notice] [pid 1460255:tid 1460255] AH00094: Command line: 'httpd -f /tmp/qcs-bench-suzgftay/apache.conf -D FOREGROUND'
+[Thu Dec 10 20:37:52.653033 2026] [mpm_event:notice] [pid 1460255:tid 1460255] AH00491: caught SIGTERM, shutting down

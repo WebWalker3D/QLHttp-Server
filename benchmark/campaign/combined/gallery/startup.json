@@ -1,0 +1,77 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.09919183398596942,
+      "command": [
+        "/tmp/qcs-qualified-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-ptm24vk3/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "qcs-static",
+      "ready_s": 0.09455491998232901,
+      "command": [
+        "/tmp/qcs-qualified-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-ptm24vk3/qcs/static.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.014911324018612504,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-ptm24vk3",
+        "-c",
+        "/tmp/qcs-bench-ptm24vk3/nginx.conf"
+      ]
+    },
+    {
+      "name": "fpm",
+      "ready_s": 0.03364927996881306,
+      "command": [
+        "php-fpm",
+        "-y",
+        "/tmp/qcs-bench-ptm24vk3/fpm.conf",
+        "-F"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.01764113799436018,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-ptm24vk3/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.05535343603696674,
+      "command": [
+        "/tmp/qcs-qualified-candidate/runtimes/node/bin/node",
+        "/tmp/qcs-bench-ptm24vk3/reference.mjs",
+        "/tmp/qcs-bench-ptm24vk3/qcs/site",
+        "48245",
+        "/tmp/qcs-qualified-candidate/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/tmp/qcs-qualified-candidate/runtimes/php/bin/php-cgi",
+        "/tmp/qcs-qualified-candidate/runtimes/php/php.ini"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 36024320,
+    "qcs-static": 35729408,
+    "nginx": 15966208,
+    "fpm": 60133376,
+    "apache": 8441856,
+    "node": 66613248
+  }
+}

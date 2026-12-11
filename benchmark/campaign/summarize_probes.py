@@ -42,6 +42,8 @@ def native(path):
         ok = [r for r in rows if "error" not in r]
         yield dict(case=case, rtt_ms=rtt, loss_percent=loss, rate_mbit=rate, trials=len(rows),
                    errors=len(rows) - len(ok), elapsed_p50_s=median(r["elapsed_seconds"] for r in ok) if ok else None,
+                   session_payload_mib_s=median(r["logical_bytes"] / (2**20 * r["elapsed_seconds"])
+                                                for r in ok) if ok else None,
                    retransmissions=sum(r["client_stats"]["retransmissions"] + r["server_stats"]["retransmissions"]
                                        for r in ok))
 
@@ -61,7 +63,7 @@ def main():
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     result = {}
-    for name in ("native-loopback", "native-impairment", "source-baseline", "timer-only",
+    for name in ("native-loopback", "native-8mib", "native-impairment", "source-baseline", "timer-only",
                  "receipt-only", "feedback-only", "receive-only", "combined-source", "launcher"):
         path = args.directory / f"{name}.jsonl"
         if not path.is_file() or not path.stat().st_size:

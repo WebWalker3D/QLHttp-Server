@@ -1,0 +1,5 @@
+[10-Dec-2026 20:55:20] NOTICE: fpm is running, pid 1475770
+[10-Dec-2026 20:55:20] NOTICE: ready to handle connections
+[10-Dec-2026 20:55:20] NOTICE: systemd monitor interval set to 10000ms
+[10-Dec-2026 20:55:30] NOTICE: Terminating ...
+[10-Dec-2026 20:55:30] NOTICE: exiting, bye-bye!

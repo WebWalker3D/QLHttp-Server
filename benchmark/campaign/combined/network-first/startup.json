@@ -1,0 +1,55 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.09449177602073178,
+      "command": [
+        "/tmp/qcs-qualified-candidate/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-ztyolcjw/qcs/server.toml"
+      ]
+    },
+    {
+      "name": "nginx",
+      "ready_s": 0.010274717002175748,
+      "command": [
+        "nginx",
+        "-p",
+        "/tmp/qcs-bench-ztyolcjw",
+        "-c",
+        "/tmp/qcs-bench-ztyolcjw/nginx.conf"
+      ]
+    },
+    {
+      "name": "apache",
+      "ready_s": 0.017599827027879655,
+      "command": [
+        "httpd",
+        "-f",
+        "/tmp/qcs-bench-ztyolcjw/apache.conf",
+        "-DFOREGROUND"
+      ]
+    },
+    {
+      "name": "node",
+      "ready_s": 0.050636383006349206,
+      "command": [
+        "/tmp/qcs-qualified-candidate/runtimes/node/bin/node",
+        "/tmp/qcs-bench-ztyolcjw/reference.mjs",
+        "/tmp/qcs-bench-ztyolcjw/qcs/site",
+        "48245",
+        "/tmp/qcs-qualified-candidate/lib/qcs/_internal/qcs/node_worker.mjs",
+        "/tmp/qcs-qualified-candidate/runtimes/php/bin/php-cgi",
+        "/tmp/qcs-qualified-candidate/runtimes/php/php.ini"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 35909632,
+    "nginx": 15990784,
+    "apache": 8130560,
+    "node": 66826240
+  }
+}

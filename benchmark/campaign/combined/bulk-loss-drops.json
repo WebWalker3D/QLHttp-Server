@@ -1,0 +1,26 @@
+[
+  {
+    "configured_percent": 0,
+    "dequeued_packets": 69214,
+    "dropped_packets": 0,
+    "observed_drop_percent": 0.0
+  },
+  {
+    "configured_percent": 0.1,
+    "dequeued_packets": 67135,
+    "dropped_packets": 35,
+    "observed_drop_percent": 0.05210659520619324
+  },
+  {
+    "configured_percent": 1.0,
+    "dequeued_packets": 76276,
+    "dropped_packets": 619,
+    "observed_drop_percent": 0.8049938227453021
+  },
+  {
+    "configured_percent": 3.0,
+    "dequeued_packets": 75418,
+    "dropped_packets": 1885,
+    "observed_drop_percent": 2.438456463526642
+  }
+]

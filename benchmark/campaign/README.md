@@ -87,6 +87,37 @@ The repeated loopback matrix verified **19,692 requests** with zero measured err
 
 Candidate idle QCS RSS was **34.36 MiB**, up from **32.75 MiB**. The 8 MiB cell peaked at **88.08 MiB**, up from **86.28 MiB**. The Node cell peaked at **117.69 MiB**, up from **114.40 MiB**. These figures are process-tree observations across two Python builds. The release stream/body limits and cryptographic record budgets are unchanged. The RTO heap is bounded by the pending-record window, including its periodic compaction allowance.
 
+### Sustained requests and gallery
+
+The candidate verified **635,310 sustained requests** across the six endpoints and **1,728 gallery object responses**, with zero measured failures in either suite. QCS sustained **195.9 req/s** versus **61.2 req/s** at baseline. CPU time per QCS request fell from **4.01 ms to 2.24 ms**. On the gallery, QCS median page completion dropped from **228.25 ms to 135.63 ms**.
+
+The sustained QCS response P99 rose from **6.97 ms to 24.18 ms** across the complete windows. The faster client reached the 90-request rollover threshold 30 times versus nine at baseline. Rollover requests accounted for **1.03%** of candidate requests and **0.98%** at baseline. Excluding those scheduled fresh associations by their recorded positions, established response P99 fell from **6.54 ms to 4.43 ms**. This distinguishes tail latency within an established session from tail latency caused by the existing association limit.
+
+### Network qualification
+
+The selected matrix verified **2,247 of 2,250** measured requests, compared with **2,250 of 2,250** in the baseline. All 36 recovery probes verified. In the 250 ms outage at 50 ms RTT, QCS retained the same association in all three attempts and the median interrupted response was **757.9 ms**, compared with **756.8 ms** for the baseline.
+
+One 64 KiB request exhausted its 3-second deadline at 200 ms RTT and zero configured loss. Its headers had arrived. The next two requests in that trial hit the client's reconnect-required state. The other two trials in this cohort verified all six requests. The deadline and follow-on errors are retained as qualification findings.
+
+| Network workload | Baseline | Selected candidate |
+|---|---:|---:|
+| Reused JSON client-call P50, 10 ms RTT | 56.18 ms | 45.59 ms |
+| Reused JSON client-call P50, 50 ms RTT | 205.94 ms | 206.40 ms |
+| Reused JSON client-call P50, 200 ms RTT | 814.98 ms | 807.84 ms |
+| 1 MiB goodput, 10 Mbit/s cap | 0.662 MiB/s | 0.627 MiB/s |
+| 1 MiB goodput, 50 Mbit/s cap | 0.819 MiB/s | 1.630 MiB/s |
+| 1 MiB goodput, 100 Mbit/s cap | 1.428 MiB/s | 1.189 MiB/s |
+
+The JSON rows use zero configured loss. The capped rows use 25 ms RTT and zero configured loss. The small capped cohorts show mixed results and include connection and congestion-window history.
+
+The alternating recheck verified **12 of 12** requests with each build. It did not reproduce the timeout. The original build had a median of **1.165 s** and maximum of **2.149 s**. The selected build had a median of **1.631 s** and maximum of **2.914 s**. The results support retaining this condition as a release qualification issue. [Alternating recheck](network-recheck/trials.jsonl)
+
+The larger independently seeded loss sweep verified all **216 requests**. The 0.1% setting produced 35 recorded drops for the candidate, compared with 39 at baseline. Candidate QCS goodput at 0%, 0.1%, 1% and 3% configured loss was **1.086, 1.437, 0.350 and 0.202 MiB/s**, respectively. The baseline measured **1.369, 0.793, 0.414 and 0.213 MiB/s**. The mix of gains and losses does not support a broad claim of improved bulk performance under loss.
+
+[Full verification counts](combined/validation.json) · [Paired metrics](combined/comparison.csv) · [Bulk loss CSV](combined/bulk-loss.csv)
+
+![Selected candidate loopback static goodput and latency](combined/loopback-static.svg)
+
 The benchmark daemon restarted after the four 10 ms impairment scenarios completed. Those 162 trial rows were retained. The remaining network scenarios were run in a new private namespace with `--skip-scenarios 4`, advancing the seeded shuffle through the completed scenarios. The two run segments retain separate deployment metadata and traffic-control logs. The aggregated network results use both segments in schedule order.
 
 ## Reproduction
