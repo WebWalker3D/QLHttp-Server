@@ -1,0 +1,5 @@
+2f6862dfc5fd7be663cc4758e3fc8ac4c0d5243714d1c25526f8dc7da2e2a716  quantum-leap-6.2.4-linux-x86_64-gnu.tar.gz
+82adddce830ab7822a20692293fa6e09536d191300596db71130f88723338b42  quantum_leap_transport-6.2.4-py3-none-any.whl
+141aed3288797ff221aada44911138984366c05714aa0ef5ae76aef276ee00c1  quantum_leap_transport-6.2.4.tar.gz
+3bf75e5c7faf93ba7ff3b645913bda392856257c0ad11f4cc3d8dde86f44a96e  release-manifest.json
+e2c8dfc6d57c03f17fd5868e93cb6fb6d433d5d946b8f8a5f40ae284a65aa1af  verification.json

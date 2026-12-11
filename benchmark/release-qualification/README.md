@@ -51,3 +51,25 @@ use authority `demo.ql:443`. Start the server, then run
 [wordpress_smoke.py](wordpress_smoke.py) with the client TOML and the generated
 WordPress root. The client uses the installed candidate QCS and Quantum Leap
 modules, including their ordinary QLH1 response verification.
+
+## Source and native packages
+
+The Quantum Leap release packager produced the 6.2.4 Linux binary archive,
+source archive, wheel, and release manifest from a clean commit. The
+distribution check ran 542 tests with six platform or optional skips and
+exercised the installed command-line entry points and both crypto suites.
+QCS passed all 144 tests with bundled PHP and Node.
+
+The QCS source archive and wheel built from a clean committed tree. A
+process-local Git URL rewrite to a shallow local mirror resolved the exact
+dependency commit without changing wheel metadata. `pip check` passed, and
+the installed wheel passed all six encrypted self-tests. The Ubuntu bundle
+was built earlier from `a5e350e` with the same runtime code and the same
+Quantum Leap commit. Subsequent QCS changes add qualification evidence,
+test tooling, and release documentation.
+[Dependency metadata](qcs-pin-versions.txt) · [Wheel self-test](qcs-wheel-smoke.txt)
+· [QCS tests](qcs-regression.txt) · [Quantum Leap distribution evidence](ql-python-verification.json)
+
+The local candidates are in `/home/blaine/qcs-0.2.1-candidate` and
+`/home/blaine/quantum-leap-6.2.4-candidate`.
+[QCS checksums](qcs-SHA256SUMS.txt) · [Quantum Leap checksums](quantum-leap-SHA256SUMS.txt)
