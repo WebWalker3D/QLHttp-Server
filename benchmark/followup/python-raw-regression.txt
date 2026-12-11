@@ -1,0 +1,32 @@
+test_invalid_carrier_options (test_carriers.CarrierCLITests.test_invalid_carrier_options) ... ok
+test_raw_denial_is_reported_without_udp_fallback (test_carriers.CarrierCLITests.test_raw_denial_is_reported_without_udp_fallback) ... ok
+test_raw_send_and_receive_use_port_zero (test_carriers.CarrierCLITests.test_raw_send_and_receive_use_port_zero) ... ok
+test_raw6_loopback (test_carriers.CarrierLoopbackTests.test_raw6_loopback) ... ok
+test_raw_ip_loopback (test_carriers.CarrierLoopbackTests.test_raw_ip_loopback) ... ok
+test_udp6_loopback (test_carriers.CarrierLoopbackTests.test_udp6_loopback) ... ok
+test_udp_loopback (test_carriers.CarrierLoopbackTests.test_udp_loopback) ... ok
+test_borrowed_udp6_requires_v6only_and_kernel_domain (test_carriers.CarrierValidationTests.test_borrowed_udp6_requires_v6only_and_kernel_domain) ... ok
+test_direct_demo_rejects_invalid_carrier_without_opening_socket (test_carriers.CarrierValidationTests.test_direct_demo_rejects_invalid_carrier_without_opening_socket) ... ok
+test_ipv6_endpoints_family_cookie_and_lease (test_carriers.CarrierValidationTests.test_ipv6_endpoints_family_cookie_and_lease) ... ok
+test_socket_like_raw_adapters_preserve_protocol_family_binding (test_carriers.CarrierValidationTests.test_socket_like_raw_adapters_preserve_protocol_family_binding) ... ok
+test_udp6_poll_reads_one_packet_and_restores_previous_mode (test_carriers.CarrierValidationTests.test_udp6_poll_reads_one_packet_and_restores_previous_mode) ... ok
+test_udp_df_policy_and_borrowed_option_restoration (test_carriers.CarrierValidationTests.test_udp_df_policy_and_borrowed_option_restoration) ... ok
+test_udp_profile_verifies_family_and_kernel_protocol (test_carriers.CarrierValidationTests.test_udp_profile_verifies_family_and_kernel_protocol) ... ok
+test_without_kernel_protocol_query_require_explicit_udp (test_carriers.CarrierValidationTests.test_without_kernel_protocol_query_require_explicit_udp) ... ok
+test_zero_network_addresses_cannot_identify_peers (test_carriers.CarrierValidationTests.test_zero_network_addresses_cannot_identify_peers) ... ok
+test_zero_port_belongs_to_the_native_carrier (test_carriers.CarrierValidationTests.test_zero_port_belongs_to_the_native_carrier) ... ok
+test_bad_packets_are_filtered (test_carriers.RawIPUnitTests.test_bad_packets_are_filtered) ... ok
+test_invalid_protocol_rejected_before_socket_creation (test_carriers.RawIPUnitTests.test_invalid_protocol_rejected_before_socket_creation) ... ok
+test_ipv4_options_and_dont_fragment_with_maximum_payload (test_carriers.RawIPUnitTests.test_ipv4_options_and_dont_fragment_with_maximum_payload) ... ok
+test_nonblocking_junk_does_not_keep_reading (test_carriers.RawIPUnitTests.test_nonblocking_junk_does_not_keep_reading) ... ok
+test_permission_error_identifies_raw_privilege (test_carriers.RawIPUnitTests.test_permission_error_identifies_raw_privilege) ... ok
+test_port_rejected_and_socket_closed_on_bind_error (test_carriers.RawIPUnitTests.test_port_rejected_and_socket_closed_on_bind_error) ... ok
+test_protocol_and_direct_payload (test_carriers.RawIPUnitTests.test_protocol_and_direct_payload) ... ok
+test_raw6_receives_payload_and_validates_kernel_source_scope (test_carriers.RawIPUnitTests.test_raw6_receives_payload_and_validates_kernel_source_scope) ... ok
+test_raw_dequeued_datagram_survives_soft_wake_until_hard_end (test_carriers.RawIPUnitTests.test_raw_dequeued_datagram_survives_soft_wake_until_hard_end) ... ok
+test_timeout_spans_entire_filtering_loop (test_carriers.RawIPUnitTests.test_timeout_spans_entire_filtering_loop) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.249s
+
+OK

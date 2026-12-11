@@ -59,6 +59,16 @@ In the 250 ms outage at 50 ms RTT, the same QCS association remained usable in a
 
 [Matrix verification](candidate/validation.json) · [Loopback CSV](candidate/loopback.csv) · [Network CSV](candidate/network.csv) · [Bulk-loss CSV](candidate/bulk-loss.csv)
 
+### Final isolation checks
+
+A final source-only A/B held the ACK fix, fast-loss cache, RTO margin, request workload and deadline fixed. Adding the sealed-record retry improved the median 200 ms response from **1.477 s to 0.788 s** and the maximum from **2.514 s to 1.628 s**. Both variants verified all 12 measured requests. This isolates the retry change from the other selected transport changes.
+
+On the isolated pressure repeat, loopback medians for control, lower pacing floor and smaller stream credit were **4.781, 4.877 and 4.969 MiB/s**. At 25 ms the corresponding medians were **1.691, 0.884 and 0.780 MiB/s**. The first sweep had some overlap with a separate probe. The repeat did not support a consistent gain for either change, and the pacing floor cannot bind when the sampled RTT exceeds 1 ms. The selected build retains its existing pacing floor and credit limits.
+
+Rust passed **175 default tests** and the separately run privileged raw-fragmentation test. The privileged Python carrier suite passed **27 tests**. The optimization work is local, with the previous baseline and unsuccessful experiments retained.
+
+[Sealed-record A/B](send-tick-trials.jsonl) · [Isolated pressure repeat](pressure-repeat.jsonl) · [Machine-readable summary](summary.json)
+
 ## Reproduction
 
 Run each variant separately in the existing private namespace helper. The variant source checkout precedes any installed Quantum Leap package on `PYTHONPATH`. Keep the cryptography package, host CPU policy and QCS revision fixed.
