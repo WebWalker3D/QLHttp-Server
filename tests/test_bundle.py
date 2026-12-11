@@ -16,6 +16,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -142,3 +143,26 @@ class LauncherTests(unittest.TestCase):
         run = subprocess.run([str(self.root / "bin/qcs"), "--version"], env={"PATH": "/does-not-exist"}, text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout, str(self.root) + "|--version")
+
+
+    @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("cc"), "Linux C compiler required")
+    def test_native_worker_limits_and_loader_environment(self):
+        worker = self.root / "bin/qcs-worker"
+        source = self.builder.REPOSITORY / "scripts/native/process_worker.c"
+        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-o", worker, source], check=True)
+        probe = (
+            "import json,os,resource; "
+            "print(json.dumps([list(resource.getrlimit(limit)) for limit in "
+            "(resource.RLIMIT_CPU, resource.RLIMIT_AS, resource.RLIMIT_CORE, resource.RLIMIT_NOFILE)])); "
+            "print(json.dumps(dict(os.environ)))"
+        )
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "MARKER": "retained",
+               "_PYI_TEST": "remove", "LD_LIBRARY_PATH": "/unused",
+               "LD_LIBRARY_PATH_ORIG": "/unused", "QCS_BUNDLE_ROOT": "/unused"}
+        result = subprocess.run([worker, "5", "536870912", sys.executable, "-c", probe],
+                                env=env, capture_output=True, text=True, check=True)
+        limits, exported = map(json.loads, result.stdout.splitlines())
+        self.assertEqual(limits, [[5, 5], [536870912, 536870912], [0, 0], [64, 64]])
+        self.assertEqual(exported, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "MARKER": "retained"})
+        refused = subprocess.run([worker, "5", "-1", "/usr/bin/true"], env=env)
+        self.assertNotEqual(refused.returncode, 0)
