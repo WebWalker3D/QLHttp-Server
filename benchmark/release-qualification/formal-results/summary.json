@@ -1,0 +1,543 @@
+{
+  "tool": "Proverif 2.05. Cryptographic protocol verifier, by Bruno Blanchet, Vincent Cheval, and Marc Sylvestre",
+  "tool_binary_sha256": "ee548d294df15d6bbabe168c364a358642936a018f1c82c5ae631e7ec33050b9",
+  "template_sha256": "57524798aed60d756e9897c535e9f7379b59a86349a2b09742909f87d47323fa",
+  "all_passed": true,
+  "selected_passed": true,
+  "complete_matrix": true,
+  "scenarios": [
+    {
+      "scenario": "baseline",
+      "passed": true,
+      "failure": null,
+      "model": "models/baseline.pv",
+      "model_sha256": "78aef73f9bc12cfdd2e8713749844699a4e6482284398a8326010552c5592aee",
+      "exit_code": 0,
+      "elapsed_seconds": 56.301,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is true.",
+        "RESULT not attacker_bitstring(server_payload[]) is true.",
+        "RESULT not attacker_bitstring(data_payload[]) is true.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "baseline.log.gz",
+      "stdout_sha256": "75ee901954d079784e05c03c9b68adf5f3aced7a61a2b0f13ad2e0b33dc9ec4a"
+    },
+    {
+      "scenario": "kem_compromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/kem_compromised.pv",
+      "model_sha256": "7f0153357d35cf764f2d86e9633106d7ebf5c32892e4eeeefeddcd337c674bc1",
+      "exit_code": 0,
+      "elapsed_seconds": 50.839,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is true.",
+        "RESULT not attacker_bitstring(server_payload[]) is true.",
+        "RESULT not attacker_bitstring(data_payload[]) is true.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "kem_compromised.log.gz",
+      "stdout_sha256": "58f0e079f00ab4af6c9de15dbbeaecacbec36b8fb825903f7afbaf50ca79fd3f"
+    },
+    {
+      "scenario": "x25519_compromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/x25519_compromised.pv",
+      "model_sha256": "6ac5121ec37eaa026b366a5b7d394a7fa623016f7efd36810f4c87f850f9fc14",
+      "exit_code": 0,
+      "elapsed_seconds": 81.077,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is true.",
+        "RESULT not attacker_bitstring(server_payload[]) is true.",
+        "RESULT not attacker_bitstring(data_payload[]) is true.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "x25519_compromised.log.gz",
+      "stdout_sha256": "478ca115b3c1ab42fbf03f7b20463555f40fcb0adb30316bbe8703834bc943e3"
+    },
+    {
+      "scenario": "both_components_compromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/both_components_compromised.pv",
+      "model_sha256": "052432a0c3afc5942da682ec8e9a95d75696c0dc99f8f42610a95af3f1fdecc1",
+      "exit_code": 0,
+      "elapsed_seconds": 87.906,
+      "expected": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is false.",
+        "RESULT not attacker_bitstring(server_payload[]) is false.",
+        "RESULT not attacker_bitstring(data_payload[]) is false.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is false.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "both_components_compromised.log.gz",
+      "stdout_sha256": "207d7899e79f8ef03824cb68838c397f52822510fc364b90d03ccb017b355709"
+    },
+    {
+      "scenario": "server_identity_precompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/server_identity_precompromised.pv",
+      "model_sha256": "3bb0fa276d8662755737a904cc8ccb88f1a1b97ab9f41efba5c0bc7ced0f4eeb",
+      "exit_code": 0,
+      "elapsed_seconds": 57.244,
+      "expected": {
+        "client_secrecy": false,
+        "server_secrecy": true,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": false,
+        "server_secrecy": true,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is false.",
+        "RESULT not attacker_bitstring(server_payload[]) is true.",
+        "RESULT not attacker_bitstring(data_payload[]) is false.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is false.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is false.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "server_identity_precompromised.log.gz",
+      "stdout_sha256": "a9e341bd71ac97776112b5b8fc7c7e08507c6b2c7fdd794a26eece62dcbbdbbf"
+    },
+    {
+      "scenario": "client_identity_precompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/client_identity_precompromised.pv",
+      "model_sha256": "38ca0b09a31003d83c2ad827760994d70e0611a76453336b598f7caa0a47b51d",
+      "exit_code": 0,
+      "elapsed_seconds": 53.274,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": false,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": false,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is true.",
+        "RESULT not attacker_bitstring(server_payload[]) is false.",
+        "RESULT not attacker_bitstring(data_payload[]) is true.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "client_identity_precompromised.log.gz",
+      "stdout_sha256": "6a5679b1c363e5c9135495e70a270780b3d91e1fceb797f218dc5ed8a079d099"
+    },
+    {
+      "scenario": "all_identities_precompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/all_identities_precompromised.pv",
+      "model_sha256": "2daa3f63c09e7a1db17f3450a8124134c0404708a3ef2f4831de5fd25c5a97a4",
+      "exit_code": 0,
+      "elapsed_seconds": 62.472,
+      "expected": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is false.",
+        "RESULT not attacker_bitstring(server_payload[]) is false.",
+        "RESULT not attacker_bitstring(data_payload[]) is false.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is false.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is false.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "all_identities_precompromised.log.gz",
+      "stdout_sha256": "90a83bf5ba8d0dc05d6e0368ff33ae522f8613aaf3bf8cc8823d5fc60ccad61d"
+    },
+    {
+      "scenario": "identities_postcompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/identities_postcompromised.pv",
+      "model_sha256": "05de81f2025074dfd7aa0ff5e8bf3937e3765c18c449eb3e67752f975f40fe38",
+      "exit_code": 0,
+      "elapsed_seconds": 99.503,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring_p1(client_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(server_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(data_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "identities_postcompromised.log.gz",
+      "stdout_sha256": "5c6a766509187c60b2ad83eb22bf79b7312e19f830f757c129aa71cbe0cb952b"
+    },
+    {
+      "scenario": "kem_and_identities_postcompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/kem_and_identities_postcompromised.pv",
+      "model_sha256": "74dca2d3ee80b434a1581dd9a9d1efd2ea137a030e1a77debaba34da33834c1d",
+      "exit_code": 0,
+      "elapsed_seconds": 80.864,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring_p1(client_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(server_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(data_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "kem_and_identities_postcompromised.log.gz",
+      "stdout_sha256": "ab2e9db533c60b791b85badc8e21bd0322abec951fb7d138a8a1284db5744e5f"
+    },
+    {
+      "scenario": "x25519_and_identities_postcompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/x25519_and_identities_postcompromised.pv",
+      "model_sha256": "1ce8a5aa2fc5415809a397814bf20507a7234540de4161bd0b2ac41c55198534",
+      "exit_code": 0,
+      "elapsed_seconds": 97.936,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": true,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring_p1(client_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(server_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(data_payload[]) is true.",
+        "RESULT not attacker_bitstring_p1(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "x25519_and_identities_postcompromised.log.gz",
+      "stdout_sha256": "f9863a238871c1965e0b94f97b069446734276e7fb1da096b2b63abded26ec5d"
+    },
+    {
+      "scenario": "ephemeral_postcompromised",
+      "passed": true,
+      "failure": null,
+      "model": "models/ephemeral_postcompromised.pv",
+      "model_sha256": "463a7c790fa2bb157088b1ec149d3a6244930a60aac77bdf9aff2a854ae75a2d",
+      "exit_code": 0,
+      "elapsed_seconds": 39.347,
+      "expected": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": false,
+        "server_secrecy": false,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": true,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring_p1(client_payload[]) is false.",
+        "RESULT not attacker_bitstring_p1(server_payload[]) is false.",
+        "RESULT not attacker_bitstring_p1(data_payload[]) is false.",
+        "RESULT not attacker_bitstring_p1(feedback_payload[]) is false.",
+        "RESULT inj-event(ServerAccepted(ctx_2,kc_2,ks_2)) ==> inj-event(ClientAuth(ctx_2,kc_2,ks_2)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_2,kc_2,ks_2)) ==> inj-event(ServerAccepted(ctx_2,kc_2,ks_2)) is true.",
+        "RESULT event(ClientAuth((hello_2,ctx_2),kc_2,ks_2)) ==> event(ServerHello(hello_2)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "ephemeral_postcompromised.log.gz",
+      "stdout_sha256": "55811cc6e31d4338ac08f0c0f75721705b71dde8f6a564d890ead4379bb0f234"
+    },
+    {
+      "scenario": "mutant_no_client_signature",
+      "passed": true,
+      "failure": null,
+      "model": "models/mutant_no_client_signature.pv",
+      "model_sha256": "afe4ac5bc23953c23cba1151ac8f262c38044989ab31c13c0fc6e1fef5c9d1be",
+      "exit_code": 0,
+      "elapsed_seconds": 66.043,
+      "expected": {
+        "client_secrecy": true,
+        "server_secrecy": false,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": true,
+        "server_secrecy": false,
+        "data_lane_secrecy": true,
+        "feedback_lane_secrecy": true,
+        "server_authenticates_client": false,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": true,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is true.",
+        "RESULT not attacker_bitstring(server_payload[]) is false.",
+        "RESULT not attacker_bitstring(data_payload[]) is true.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is true.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is true.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "mutant_no_client_signature.log.gz",
+      "stdout_sha256": "3717f5d4101e41054ac6d2cadd9045841bebe7d3a0ccb3e3978071c9d411a2db"
+    },
+    {
+      "scenario": "mutant_no_server_signature",
+      "passed": true,
+      "failure": null,
+      "model": "models/mutant_no_server_signature.pv",
+      "model_sha256": "6f7794877096c4db1fb586d3a057e46450c8ffb8fb8f56bc00f1b50cb2c1d787",
+      "exit_code": 0,
+      "elapsed_seconds": 54.631,
+      "expected": {
+        "client_secrecy": false,
+        "server_secrecy": true,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "observed": {
+        "client_secrecy": false,
+        "server_secrecy": true,
+        "data_lane_secrecy": false,
+        "feedback_lane_secrecy": false,
+        "server_authenticates_client": true,
+        "client_has_server_confirmation": false,
+        "server_auth_before_client_proof": false,
+        "not_completed": false
+      },
+      "result_lines": [
+        "RESULT not attacker_bitstring(client_payload[]) is false.",
+        "RESULT not attacker_bitstring(server_payload[]) is true.",
+        "RESULT not attacker_bitstring(data_payload[]) is false.",
+        "RESULT not attacker_bitstring(feedback_payload[]) is false.",
+        "RESULT inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ClientAuth(ctx_6,kc_6,ks_6)) is true.",
+        "RESULT inj-event(ClientAccepted(ctx_6,kc_6,ks_6)) ==> inj-event(ServerAccepted(ctx_6,kc_6,ks_6)) is false.",
+        "RESULT event(ClientAuth((hello_6,ctx_6),kc_6,ks_6)) ==> event(ServerHello(hello_6)) is false.",
+        "RESULT not event(Completed) is false."
+      ],
+      "stdout_gzip": "mutant_no_server_signature.log.gz",
+      "stdout_sha256": "70f269c0ba9e360eeb519dd0a043b1c8cdd0ed7ecbde2583ca2a1d856a741faf"
+    }
+  ]
+}

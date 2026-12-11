@@ -1,3 +1,3 @@
 87f4188b94c4395800ddb6fdbc03605d6a052007dbebb009ca6cdf59c1349f68  ./quantum-content-server-0.2.1-linux-x86_64.tar.gz
-8c0fdea0fe1c35611d779517f6d543063cc0135728bfc944b8960417f5d825d3  ./quantum_content_server-0.2.1.tar.gz
-6e05cd810bbd90d8986d24597eba4fdb5282f730d22bb94aa681b7290f617678  ./quantum_content_server-0.2.1-py3-none-any.whl
+fe8abfbba382165a22c9ad0a380021d684bd9886e2f9525525ea2caaa36b072a  ./quantum_content_server-0.2.1.tar.gz
+8871decb486ef610f2fca75c79e5319b40f7a20d1bf3bfa4dad0e732476327b3  ./quantum_content_server-0.2.1-py3-none-any.whl

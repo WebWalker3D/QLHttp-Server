@@ -73,3 +73,18 @@ test tooling, and release documentation.
 The local candidates are in `/home/blaine/qcs-0.2.1-candidate` and
 `/home/blaine/quantum-leap-6.2.4-candidate`.
 [QCS checksums](qcs-SHA256SUMS.txt) · [Quantum Leap checksums](quantum-leap-SHA256SUMS.txt)
+
+## Fresh formal verification
+
+The pinned ProVerif 2.05 source passed its CI checksum check and built in
+Ubuntu 24.04. A fresh run completed all 13 scenarios and matched all
+104 expected outcomes, including the expected attack witnesses in the
+signature-removal controls. The recorded-evidence checker verified every
+result and stdout hash. The generated source models matched the committed
+models byte for byte. [Full matrix and logs](formal-results/summary.json)
+
+Rust passed 177 tests with one privileged raw-carrier test ignored in
+the ordinary run. The preceding handshake qualification passed the
+dedicated privileged carrier test and hybrid raw-IP interop. The packaged
+6.2.4 native binary also passed its hybrid IPv4 demo in an offline Ubuntu
+24.04 container. [Rust tests](ql-rust-tests.txt) · [Native archive check](ql-native-ubuntu.txt)
