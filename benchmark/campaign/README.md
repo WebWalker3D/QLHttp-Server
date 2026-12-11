@@ -122,6 +122,12 @@ The larger independently seeded loss sweep verified all **216 requests**. The 0.
 
 The benchmark daemon restarted after the four 10 ms impairment scenarios completed. Those 162 trial rows were retained. The remaining network scenarios were run in a new private namespace with `--skip-scenarios 4`, advancing the seeded shuffle through the completed scenarios. The two run segments retain separate deployment metadata and traffic-control logs. The aggregated network results use both segments in schedule order.
 
+### High-RTT receipt control and post-change profiling
+
+The receipt control held the selected frozen server and selected Python transport fixed and alternated the two QCS client implementations. At 200 ms RTT and zero configured loss, the old receipt path verified **9 of 9** requests. The flush-aware path verified **8 of 9**, with one 3-second deadline. Median successful responses were **2.042 s** and **1.679 s**, respectively. Netem reported no drops in these trials. This reproduces the deadline with the flush-aware client in a small controlled cohort. It leaves high-RTT performance qualification open. The optimized receipt path is a campaign change pending qualification. [Receipt-only network control](receipt-network-control/trials.jsonl)
+
+The selected frozen bulk sampling run verified six 8 MiB downloads in a median **1.377 s**. QLS6 session code appeared in **727 of 742** active server stack samples. The source call profile on independently verified 1 MiB requests still shows frame selection, ownership checks, socket processing and fast-loss evidence scanning among the hot paths. These profiles identify remaining implementation overhead after the RTO heap change. [Frozen stack samples](selected-bulk-profile/qcs-8mib-server.stacks) · [CPU profile summary](selected-bulk-profile/cpu-summary.json)
+
 ## Reproduction
 
 Use the QCS benchmark's `ns-run.sh` for timing. Use Quantum Leap `v6.2.3` and QLHttp-Server `3e2dd04` as separate source checkouts for the controls. Compile the Rust executable with `cargo build --release --locked` using the repository toolchain.
