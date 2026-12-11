@@ -56,11 +56,13 @@ def trial(dep, endpoint, pids, seconds):
 
 
 def main():
+    supported = [ep for ep in ENDPOINTS if ep.name not in {"qcs-static", "nginx-fpm"}]
     parser = argparse.ArgumentParser()
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=5)
     parser.add_argument("--trials", type=int, default=3)
+    parser.add_argument("--endpoints", nargs="+", choices=[ep.name for ep in supported])
     args = parser.parse_args()
     if args.seconds <= 0 or args.trials < 1:
         parser.error("requires a positive duration and trial count")
@@ -70,7 +72,7 @@ def main():
     out.mkdir(parents=True)
     bundle = args.bundle.resolve()
     (out / "metadata.json").write_text(json.dumps(metadata(bundle), indent=2) + "\n")
-    endpoints = [ep for ep in ENDPOINTS if ep.name not in {"qcs-static", "nginx-fpm"}]
+    endpoints = [ep for ep in supported if not args.endpoints or ep.name in args.endpoints]
     rng = random.Random(46321)
     with tempfile.TemporaryDirectory(prefix="qcs-sustained-") as tmp:
         dep = Deployment(Path(tmp), bundle, out)

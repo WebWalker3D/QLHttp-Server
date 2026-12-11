@@ -49,6 +49,8 @@ def check_requests(path, workload, rtt_ms, losses):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
+    supported = [ep.name for ep in ENDPOINTS if ep.name not in {"qcs-static", "nginx-fpm"}]
+    parser.add_argument("--sustained-endpoints", nargs="+", choices=supported, default=supported)
     args = parser.parse_args()
     endpoints = [endpoint for endpoint in ENDPOINTS if endpoint.name == "qcs"]
     results = {
@@ -61,8 +63,7 @@ def main():
     results["gallery"] = check_requests(args.results / "gallery" / "trials.jsonl", "page", 0, (0,))
     sustained = load(args.results / "sustained" / "trials.jsonl")
     expected = Counter(
-        (endpoint.name, trial) for endpoint in ENDPOINTS
-        if endpoint.name not in {"qcs-static", "nginx-fpm"} for trial in range(1, 4)
+        (endpoint, trial) for endpoint in args.sustained_endpoints for trial in range(1, 4)
     )
     if Counter((row["endpoint"], row["trial"]) for row in sustained) != expected:
         raise ValueError("Incomplete sustained trial coverage")
