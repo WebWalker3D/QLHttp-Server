@@ -1,5 +1,7 @@
 # QLS6 reverse traffic and QLH1 response refills
 
+The [fresh-association recovery report](../handshake-qualification/README.md) follows up on the loss failures documented here.
+
 The two supplied files came from Downloads. The patch credits Claude Opus 5.5 and carries original commit ID `9057ff9892f43bc600e7f2df329832cf371b79b0`. Their SHA-256 values are in [input-sha256.txt](input-sha256.txt). The exact patch applies to Quantum Leap v6.2.3 on `experiment/qls6-supplied-patch` at `9729820`. The integration experiments start from the local tested transport at `b0945ac` and retain its retry of the exact sealed record on a subsequent polling tick. The imported Rust changes also received that behavior. The original QCS and Quantum Leap campaign branches remain available as baselines.
 
 Fedora reported both kernel socket-buffer ceilings at **4 MiB**. No host sysctl values were changed. The UDP buffer experiment requests buffers per leased socket and restores the caller's values on release. Rust uses its own owned carrier sockets. On Linux the reported kernel allocation ceiling can be twice the requested socket buffer size. The larger kernel queue bounds are outside the application RSS measurements. The QLS6 application credit, record limits, handshake, and wire encoding are unchanged.
