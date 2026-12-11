@@ -176,9 +176,15 @@ def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max
                 if x.sending:
                     body=x.response.body
                     if x.sent_offset<len(body):
-                        part=body[x.sent_offset:x.sent_offset+p.MAX_FRAME]
-                        if not _queue(connection,stream,p.frame(p.DATA,part)):continue
-                        x.sent_offset+=len(part)
+                        # Bound work per exchange before returning to the event
+                        # pump. The transport still applies its queue limits.
+                        for _ in range(8):
+                            if x.sent_offset == len(body):
+                                break
+                            part=body[x.sent_offset:x.sent_offset+p.MAX_FRAME]
+                            if not _queue(connection,stream,p.frame(p.DATA,part)):
+                                break
+                            x.sent_offset+=len(part)
                     if x.sent_offset==len(body):
                         if not _queue(connection,stream,x.reply_end):continue
                         connection.finish_stream(stream)
