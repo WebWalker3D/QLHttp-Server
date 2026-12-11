@@ -2,7 +2,7 @@
 
 The Fedora benchmark at QLHttp-Server commit `3e2dd04` is the immutable baseline. The optimization work is on `perf/qcs-0.2.1` in QLHttp-Server and `perf/ql-6.2.4` in Quantum Leap. The local candidate bundle keeps the base version metadata and records both source revisions in its manifest. It is a Fedora benchmark build.
 
-[Original report](../README.md) · [Original validation](../results/validation.json)
+[Original report](../README.md) · [Original validation](../results/validation.json) · [Build provenance](build-provenance.json)
 
 ## Isolated changes
 
@@ -61,6 +61,8 @@ The 24 loopback and 96 impairment trials all verified. On two 1 MiB streams the 
 | 200 ms RTT, zero configured loss, 100 Mbit/s | 7.433 | 4.561 |
 
 The high-RTT Rust/Rust cohort also logged more retransmissions than Python/Python. Its two measured trials and the CLI wall clock establish a reason to profile recovery and pacing before changing the default backend. [Loopback raw data](native-loopback.jsonl) · [Impairment raw data](native-impairment.jsonl)
+
+A separate loopback rerun transferred two 8 MiB streams per session. All 16 measured native/Python pairing trials verified. Python/Python took **6.205 s** and Rust/Rust took **6.555 s** at the median, including process startup and close linger. The larger workload confirms that the current native CLI path alone supplies no evidence for the 50 MiB/s QCS target. [8 MiB native comparison](native-8mib.jsonl)
 
 ## Wire behavior and follow-up
 

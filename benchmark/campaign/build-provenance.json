@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "manifest_sha256": "d3b3a2d440c7d24619958bf83b8178bd4a3868f84560cdc6f639ab15d3ca104f",
+    "source": null,
+    "versions": {
+      "cryptography": "51.0.1",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.27 (cgi-fcgi) (built: Dec 10 2026 23:55:40) (NTS)",
+      "pyinstaller": "6.19.0",
+      "python": "3.12.3",
+      "qcs": "0.2.0",
+      "quantum_leap": "6.2.3"
+    },
+    "entries": {
+      "runtimes/node/bin/node.real": {
+        "manifest_mode": "0o777",
+        "installed_mode": "0o755",
+        "manifest_sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+      }
+    }
+  },
+  "selected": {
+    "manifest_sha256": "905c3df07700249537f0319b710518e6ef68670c31942ee3697b678d96a31027",
+    "source": {
+      "qcs": "0435747006db5e969c70e79edafe7d4e50ae5a4a",
+      "quantum_leap": "a28cc4ebd7040b10bf79ddd2744041012d2301ff"
+    },
+    "versions": {
+      "cryptography": "51.0.1",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.27 (cgi-fcgi) (built: Dec 10 2026 23:55:40) (NTS)",
+      "pyinstaller": "6.19.0",
+      "python": "3.14.10",
+      "qcs": "0.2.0",
+      "quantum_leap": "6.2.3"
+    },
+    "entries": {
+      "bin/qcs-worker": {
+        "manifest_mode": "0o755",
+        "installed_mode": "0o755",
+        "manifest_sha256": "320a3b125b4b39c138d0f0939b5b2b303904ec0d100991455d52732fb395d021"
+      },
+      "runtimes/node/bin/node.real": {
+        "manifest_mode": "0o755",
+        "installed_mode": "0o755",
+        "manifest_sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+      }
+    }
+  }
+}

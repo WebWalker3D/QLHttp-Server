@@ -8,6 +8,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 0.6373,
+      "session_payload_mib_s": 0.0014844577465479368,
       "retransmissions": 0
     },
     {
@@ -18,6 +19,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 1.3135,
+      "session_payload_mib_s": 1.5226494099733539,
       "retransmissions": 0
     },
     {
@@ -28,6 +30,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 0.6205,
+      "session_payload_mib_s": 0.0015246493503223205,
       "retransmissions": 0
     },
     {
@@ -38,6 +41,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 1.3005,
+      "session_payload_mib_s": 1.5378700499807767,
       "retransmissions": 0
     },
     {
@@ -48,6 +52,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 0.5603,
+      "session_payload_mib_s": 0.0016884613990273067,
       "retransmissions": 0
     },
     {
@@ -58,6 +63,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 1.278,
+      "session_payload_mib_s": 1.5649452269170578,
       "retransmissions": 0
     },
     {
@@ -68,6 +74,7 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 0.5387,
+      "session_payload_mib_s": 0.0017561628399387415,
       "retransmissions": 0
     },
     {
@@ -78,6 +85,97 @@
       "trials": 3,
       "errors": 0,
       "elapsed_p50_s": 1.2611,
+      "session_payload_mib_s": 1.585917056537943,
+      "retransmissions": 0
+    }
+  ],
+  "native-8mib": [
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.6337,
+      "session_payload_mib_s": 0.0014929875351717063,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.2052499999999995,
+      "session_payload_mib_s": 2.5784617865579667,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.61805,
+      "session_payload_mib_s": 0.0015306931932151503,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.245150000000001,
+      "session_payload_mib_s": 2.561993364616049,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.5587,
+      "session_payload_mib_s": 0.0016933124770187316,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.5150500000000005,
+      "session_payload_mib_s": 2.4558930043293783,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.5369,
+      "session_payload_mib_s": 0.001762050576818721,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.5549,
+      "session_payload_mib_s": 2.4409293123475675,
       "retransmissions": 0
     }
   ],
@@ -90,6 +188,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.63975,
+      "session_payload_mib_s": 0.001478791127651411,
       "retransmissions": 0
     },
     {
@@ -100,6 +199,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.78845,
+      "session_payload_mib_s": 0.6341633364746718,
       "retransmissions": 0
     },
     {
@@ -110,6 +210,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.62565,
+      "session_payload_mib_s": 0.0015121306690780666,
       "retransmissions": 0
     },
     {
@@ -120,6 +221,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.7737499999999999,
+      "session_payload_mib_s": 0.6462041612624929,
       "retransmissions": 0
     },
     {
@@ -130,6 +232,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.5622,
+      "session_payload_mib_s": 0.0016827577170511537,
       "retransmissions": 0
     },
     {
@@ -140,6 +243,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.72105,
+      "session_payload_mib_s": 0.6934331910467346,
       "retransmissions": 0
     },
     {
@@ -150,6 +254,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.5372,
+      "session_payload_mib_s": 0.0017610665574410388,
       "retransmissions": 0
     },
     {
@@ -160,6 +265,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.71265,
+      "session_payload_mib_s": 0.7016250843988078,
       "retransmissions": 0
     },
     {
@@ -170,6 +276,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.02115,
+      "session_payload_mib_s": 0.0009264505494578391,
       "retransmissions": 0
     },
     {
@@ -180,6 +287,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.89245,
+      "session_payload_mib_s": 0.5602554923243648,
       "retransmissions": 0
     },
     {
@@ -190,6 +298,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.9993000000000001,
+      "session_payload_mib_s": 0.0009467135424591349,
       "retransmissions": 0
     },
     {
@@ -200,6 +309,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.8773,
+      "session_payload_mib_s": 0.5699305351279378,
       "retransmissions": 1
     },
     {
@@ -210,6 +320,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.9471,
+      "session_payload_mib_s": 0.0009989520197399937,
       "retransmissions": 0
     },
     {
@@ -220,6 +331,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.7919,
+      "session_payload_mib_s": 0.6313930137267982,
       "retransmissions": 0
     },
     {
@@ -230,6 +342,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.92065,
+      "session_payload_mib_s": 0.0010275850240940676,
       "retransmissions": 0
     },
     {
@@ -240,6 +353,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 0.8331,
+      "session_payload_mib_s": 0.600180533958814,
       "retransmissions": 0
     },
     {
@@ -250,6 +364,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.59345,
+      "session_payload_mib_s": 0.0005937392276457233,
       "retransmissions": 0
     },
     {
@@ -260,6 +375,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.54265,
+      "session_payload_mib_s": 0.3436692425177459,
       "retransmissions": 6
     },
     {
@@ -270,6 +386,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.5634000000000001,
+      "session_payload_mib_s": 0.0006051206860057693,
       "retransmissions": 0
     },
     {
@@ -280,6 +397,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.99455,
+      "session_payload_mib_s": 0.25073025603476823,
       "retransmissions": 8
     },
     {
@@ -290,6 +408,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.50145,
+      "session_payload_mib_s": 0.0006300876871888485,
       "retransmissions": 0
     },
     {
@@ -300,6 +419,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.041,
+      "session_payload_mib_s": 0.48034330011074194,
       "retransmissions": 1
     },
     {
@@ -310,6 +430,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.4807000000000001,
+      "session_payload_mib_s": 0.0006389235175497886,
       "retransmissions": 0
     },
     {
@@ -320,6 +441,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 1.3534000000000002,
+      "session_payload_mib_s": 0.38095496091715664,
       "retransmissions": 4
     },
     {
@@ -330,6 +452,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 2.73815,
+      "session_payload_mib_s": 0.0003471918542999205,
       "retransmissions": 3
     },
     {
@@ -340,6 +463,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 2.91425,
+      "session_payload_mib_s": 0.19279595725179782,
       "retransmissions": 19
     },
     {
@@ -350,6 +474,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 2.7127,
+      "session_payload_mib_s": 0.0003507105890161111,
       "retransmissions": 3
     },
     {
@@ -360,6 +485,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 4.105650000000001,
+      "session_payload_mib_s": 0.12178904032444395,
       "retransmissions": 20
     },
     {
@@ -370,6 +496,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 2.6648,
+      "session_payload_mib_s": 0.00035716009224262253,
       "retransmissions": 3
     },
     {
@@ -380,6 +507,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 3.11055,
+      "session_payload_mib_s": 0.1608127446490961,
       "retransmissions": 14
     },
     {
@@ -390,6 +518,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 2.6253,
+      "session_payload_mib_s": 0.00036253519907550335,
       "retransmissions": 3
     },
     {
@@ -400,6 +529,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 3.037,
+      "session_payload_mib_s": 0.16930443175751497,
       "retransmissions": 19
     },
     {
@@ -410,6 +540,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 6.332,
+      "session_payload_mib_s": 0.000149731080467155,
       "retransmissions": 11
     },
     {
@@ -420,6 +551,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.0815,
+      "session_payload_mib_s": 0.06637554358997394,
       "retransmissions": 49
     },
     {
@@ -430,6 +562,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 6.4665,
+      "session_payload_mib_s": 0.0001463664234183204,
       "retransmissions": 11
     },
     {
@@ -440,6 +573,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 11.393550000000001,
+      "session_payload_mib_s": 0.045761907458703704,
       "retransmissions": 62
     },
     {
@@ -450,6 +584,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 6.2432,
+      "session_payload_mib_s": 0.00015211594725802034,
       "retransmissions": 11
     },
     {
@@ -460,6 +595,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 9.66685,
+      "session_payload_mib_s": 0.05437379845793357,
       "retransmissions": 79
     },
     {
@@ -470,6 +606,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 6.1485,
+      "session_payload_mib_s": 0.00015451896870381844,
       "retransmissions": 6
     },
     {
@@ -480,6 +617,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.6497,
+      "session_payload_mib_s": 0.05812789448439276,
       "retransmissions": 48
     },
     {
@@ -490,6 +628,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.155899999999999,
+      "session_payload_mib_s": 0.0001159951680023838,
       "retransmissions": 0
     },
     {
@@ -500,6 +639,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 4.5613,
+      "session_payload_mib_s": 0.10963812875230836,
       "retransmissions": 91
     },
     {
@@ -510,6 +650,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.1406,
+      "session_payload_mib_s": 0.00011621317386088479,
       "retransmissions": 0
     },
     {
@@ -520,6 +661,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.596499999999999,
+      "session_payload_mib_s": 0.06511136113304883,
       "retransmissions": 22
     },
     {
@@ -530,6 +672,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.07615,
+      "session_payload_mib_s": 0.00011714058492788256,
       "retransmissions": 0
     },
     {
@@ -540,6 +683,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 5.51565,
+      "session_payload_mib_s": 0.09125628206018749,
       "retransmissions": 194
     },
     {
@@ -550,6 +694,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 8.04,
+      "session_payload_mib_s": 0.00011766731408124491,
       "retransmissions": 0
     },
     {
@@ -560,6 +705,7 @@
       "trials": 2,
       "errors": 0,
       "elapsed_p50_s": 7.43275,
+      "session_payload_mib_s": 0.07080336400377218,
       "retransmissions": 186
     }
   ],
