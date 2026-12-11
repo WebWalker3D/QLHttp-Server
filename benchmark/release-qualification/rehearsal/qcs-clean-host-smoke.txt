@@ -1,0 +1,54 @@
+{"valid": true, "directory": "/opt/qcs bundle", "version": "0.2.1"}
+native-worker-ok
+PHP 8.4.27 (cgi-fcgi) (built: Dec 10 2026 23:55:40) (NTS)
+Copyright (c) The PHP Group
+Zend Engine v4.4.27, Copyright (c) Zend Technologies
+[PHP Modules]
+bcmath
+cgi-fcgi
+Core
+ctype
+curl
+date
+dom
+exif
+fileinfo
+filter
+gd
+hash
+iconv
+intl
+json
+libxml
+mbstring
+mysqli
+mysqlnd
+openssl
+pcre
+PDO
+pdo_mysql
+pdo_sqlite
+Phar
+random
+Reflection
+session
+SimpleXML
+soap
+sodium
+SPL
+sqlite3
+standard
+tokenizer
+xml
+xmlreader
+xmlwriter
+xsl
+zip
+zlib
+
+[Zend Modules]
+
+{"checks": ["static", "head", "range", "conditional", "php", "node"], "crypto_suite": 2, "ok": true, "quantum_leap": "6.2.4", "version": "0.2.1"}
+{"bundled_node_available": true, "bundled_php": true, "client_config": "/tmp/example-site/client.toml", "created": "/tmp/example-site", "crypto_suite": 2, "server_config": "/tmp/example-site/server.toml"}
+{"authority": "demo.ql:443", "cgi_enabled": false, "crypto_suite": 2, "max_active_requests": 4, "max_body_bytes": 8388608, "node_enabled": false, "php_enabled": true, "root": "/tmp/example-site/site", "service": "qcs/site/v1", "valid": true}
+{"valid": true, "directory": "/opt/qcs bundle", "version": "0.2.1"}

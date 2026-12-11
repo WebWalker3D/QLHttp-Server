@@ -1,0 +1,8 @@
+Version and asset gates passed for local activation 78ff2fe3bff099e6667bcf702e0f81c0d65442cf
+The version gate rejected the candidate branch ref for release activation.
+Activation tree matches the pinned transport candidate.
+quantum-leap-6.2.4-linux-x86_64-gnu.tar.gz: OK
+quantum_leap_transport-6.2.4-py3-none-any.whl: OK
+quantum_leap_transport-6.2.4.tar.gz: OK
+release-manifest.json: OK
+verification.json: OK

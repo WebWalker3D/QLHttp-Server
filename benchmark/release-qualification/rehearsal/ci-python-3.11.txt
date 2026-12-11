@@ -1,0 +1,60 @@
+Processing ./.
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting build==1.4.0
+  Downloading build-1.4.0-py3-none-any.whl.metadata (5.8 kB)
+Collecting quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@5679e658b9d2d7ee7e23b75d07cb265931ffb813 (from quantum-content-server==0.2.1)
+  Cloning https://github.com/WebWalker3D/Quantum-Leap.git (to revision 5679e658b9d2d7ee7e23b75d07cb265931ffb813) to /tmp/pip-install-jwxeh4ch/quantum-leap-transport_cd11e62b2d6e4ad3b14af8b72147f17b
+  Running command git clone --filter=blob:none --quiet https://github.com/WebWalker3D/Quantum-Leap.git /tmp/pip-install-jwxeh4ch/quantum-leap-transport_cd11e62b2d6e4ad3b14af8b72147f17b
+  Running command git rev-parse -q --verify 'sha^5679e658b9d2d7ee7e23b75d07cb265931ffb813'
+  Running command git fetch -q https://github.com/WebWalker3D/Quantum-Leap.git 5679e658b9d2d7ee7e23b75d07cb265931ffb813
+  Resolved https://github.com/WebWalker3D/Quantum-Leap.git to commit 5679e658b9d2d7ee7e23b75d07cb265931ffb813
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting cryptography<52.0.0,>=51.0.1 (from quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@5679e658b9d2d7ee7e23b75d07cb265931ffb813->quantum-content-server==0.2.1)
+  Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+Collecting packaging>=24.0 (from build==1.4.0)
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pyproject_hooks (from build==1.4.0)
+  Using cached pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Collecting cffi>=2.0.0 (from cryptography<52.0.0,>=51.0.1->quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@5679e658b9d2d7ee7e23b75d07cb265931ffb813->quantum-content-server==0.2.1)
+  Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography<52.0.0,>=51.0.1->quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@5679e658b9d2d7ee7e23b75d07cb265931ffb813->quantum-content-server==0.2.1)
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Downloading build-1.4.0-py3-none-any.whl (24 kB)
+Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Using cached pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Building wheels for collected packages: quantum-content-server, quantum-leap-transport
+  Building wheel for quantum-content-server (pyproject.toml): started
+  Building wheel for quantum-content-server (pyproject.toml): finished with status 'done'
+  Created wheel for quantum-content-server: filename=quantum_content_server-0.2.1-py3-none-any.whl size=58329 sha256=20b9bbc2620cc2503b8c8d83dc66fcc4d4baf8d4edfe4547aa05f7d9acb73fa3
+  Stored in directory: /tmp/pip-ephem-wheel-cache-hamezur8/wheels/ea/03/bf/22a82925d6341332cb0d07dd27eb9dffa57fe70fa5cfd66d30
+  Building wheel for quantum-leap-transport (pyproject.toml): started
+  Building wheel for quantum-leap-transport (pyproject.toml): finished with status 'done'
+  Created wheel for quantum-leap-transport: filename=quantum_leap_transport-6.2.4-py3-none-any.whl size=177791 sha256=fc686e8d4cb098301da1613b064c3afa104e8dd34d4c75e934c4fb93df80e617
+  Stored in directory: /home/blaine/.cache/pip/wheels/7a/1f/7d/7f74864d4c56135bdbe74f2603a885a76335689fd5119980cb
+Successfully built quantum-content-server quantum-leap-transport
+Installing collected packages: pyproject_hooks, pycparser, packaging, cffi, build, cryptography, quantum-leap-transport, quantum-content-server
+
+Successfully installed build-1.4.0 cffi-2.1.1 cryptography-51.0.1 packaging-26.4 pycparser-3.12 pyproject_hooks-1.3.3 quantum-content-server-0.2.1 quantum-leap-transport-6.2.4
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3.1
+[notice] To update, run: /tmp/qcs-release-rehearsal.XTVTHc/venv-3.11/bin/python -m pip install --upgrade pip
+CI dependency and license assertions passed
+................................................................................................................................................
+----------------------------------------------------------------------
+Ran 144 tests in 3.204s
+
+OK
+{"checks": ["static", "head", "range", "conditional", "php", "node"], "crypto_suite": 2, "ok": true, "quantum_leap": "6.2.4", "version": "0.2.1"}

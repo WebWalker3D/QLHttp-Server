@@ -1,0 +1,6 @@
+Cloning into '/tmp/qcs-release-rehearsal.XTVTHc/ql-bundle-check'...
+Cloning into '/tmp/qcs-release-rehearsal.XTVTHc/qcs-bundle-check'...
+5679e658b9d2d7ee7e23b75d07cb265931ffb813
+58e56b38633af36ddf9b7fed6daedaf28a70ad28
+./QCS-0.2.1-source.bundle: OK
+./Quantum-Leap-6.2.4-source.bundle: OK

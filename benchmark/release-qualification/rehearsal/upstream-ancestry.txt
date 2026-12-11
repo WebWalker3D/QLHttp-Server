@@ -1,0 +1,7 @@
+Quantum Leap candidate and upstream main
+5679e658b9d2d7ee7e23b75d07cb265931ffb813
+151ffb7e9549465cb1704d0283c59fc696da2432
+false
+QCS candidate and upstream main
+9cba6eddf1c28e8fd832d63dde119f9911462aeb
+58e56b38633af36ddf9b7fed6daedaf28a70ad28

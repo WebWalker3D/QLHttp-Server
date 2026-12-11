@@ -88,3 +88,41 @@ the ordinary run. The preceding handshake qualification passed the
 dedicated privileged carrier test and hybrid raw-IP interop. The packaged
 6.2.4 native binary also passed its hybrid IPv4 demo in an offline Ubuntu
 24.04 container. [Rust tests](ql-rust-tests.txt) · [Native archive check](ql-native-ubuntu.txt)
+
+## Release workflow rehearsal
+
+QCS `58e56b3` replaces the CI assertion for Quantum Leap 6.2.3 with a
+check against the installed Git dependency's URL and exact commit. The
+portable CI smoke step exercises the packaged native worker. Clean source
+checkouts passed the same dependency and license assertions, all 144 QCS
+tests, and all six hybrid self-tests on Python 3.11, 3.12, and 3.13.
+The local Python runs used the previously qualified portable PHP and
+Node binaries and a local mirror of the exact Quantum Leap dependency.
+[Python 3.11](rehearsal/ci-python-3.11.txt) · [Python 3.12](rehearsal/ci-python-3.12.txt) · [Python 3.13](rehearsal/ci-python-3.13.txt)
+
+The clean-host smoke step ran against the extracted archive in an offline
+Ubuntu 24.04 container, including the native worker, relocation and
+site configuration checks. The Quantum Leap Linux archive ran four
+loopback demos on offline Ubuntu 22.04 across IPv4 and IPv6, with both
+crypto suites. [QCS clean-host log](rehearsal/qcs-clean-host-smoke.txt) · [Native demos](rehearsal/quantum-leap-native-ubuntu22.txt)
+
+In an isolated local checkout, an empty activation commit with the exact
+subject required by Quantum Leap CI passed the release version and asset
+gates. Its tree matches the qualified `5679e65` source exactly. The gate
+rejected the candidate branch ref for release activation. The rehearsal
+ran the workflow's local checks up to the publication boundary.
+[Preflight log](rehearsal/quantum-leap-preflight.txt)
+
+Both candidate histories descend from upstream main. The Quantum Leap
+candidate was imported into a full clone because the working checkout was
+shallow. Both projects were exported as standalone Git bundles and validated
+by fresh offline clones. Those source handoff files are local at
+`/home/blaine/ql-qcs-release-handoff`, with exact checked-out commits and
+[checksums](rehearsal/source-bundle-SHA256SUMS.txt).
+[Ancestry](rehearsal/upstream-ancestry.txt) · [Offline source checks](rehearsal/source-bundle-checks.txt)
+
+The upstream handoff starts by making Quantum Leap `5679e65` reachable
+on a non-release candidate branch. The QCS candidate can then resolve its
+existing immutable source dependency on GitHub. Moving an explicit
+release activation commit to a branch matched by the Quantum Leap release
+workflow is a distinct action that can publish a release.
