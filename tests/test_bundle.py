@@ -144,6 +144,23 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout, str(self.root) + "|--version")
 
+    def test_supplied_runtime_licenses_resolve_split_library_names(self):
+        supplied = Path(self.temp.name) / "supplied"
+        for package in ("libicu74", "libicu76", "libxslt1.1"):
+            notice = supplied / package / "copyright"
+            notice.parent.mkdir(parents=True)
+            notice.write_text(f"Copyright notice for {package}\n")
+
+        licenses = object.__new__(self.builder.Licenses)
+        licenses.root = self.root
+        licenses.license_dirs = [supplied]
+        for filename, package in (("libexslt.so.0", "libxslt1.1"),
+                                  ("libicui18n.so.74", "libicu74"),
+                                  ("libicuuc.so.76", "libicu76")):
+            with self.subTest(library=filename):
+                record = licenses._supplied_library_license(Path(filename))
+                self.assertEqual(record["component"], package)
+                self.assertEqual(record["licenses"], [f"licenses/debian/{package}/copyright"])
 
     @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("cc"), "Linux C compiler required")
     def test_native_worker_limits_and_loader_environment(self):

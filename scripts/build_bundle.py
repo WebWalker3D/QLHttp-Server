@@ -290,7 +290,9 @@ class Licenses:
             stem = "libabsl"
         aliases = {"libz": "zlib1g", "libcrypto": "libssl", "liblber": "libldap",
                    "libbrotlicommon": "libbrotli", "libbrotlidec": "libbrotli",
-                   "libbrotlienc": "libbrotli"}
+                   "libbrotlienc": "libbrotli", "libexslt": "libxslt",
+                   "libicudata": "libicu", "libicui18n": "libicu",
+                   "libicuio": "libicu", "libicuuc": "libicu"}
         stem = aliases.get(stem, stem)
         candidates = []
         for directory in self.license_dirs:
