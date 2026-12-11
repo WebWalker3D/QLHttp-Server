@@ -196,21 +196,20 @@ class Handlers:
     def _process(self, command, env, body: bytes | tuple[bytes, ...], *, pass_fds=(), memory_limit=_CGI_MEMORY) -> bytes:
         """Bound both pipe directions; always terminate the worker's process group.
 
-        A tiny separate Python process applies rlimits before exec. This avoids
+        A separate launcher applies rlimits before exec. This avoids
         preexec_fn's unsafe fork-time callback in multithreaded parent processes.
         """
         wrapper = Path(__file__).with_name("process_worker.py")
-        launcher, entry = sys.executable, str(wrapper)
+        launcher = [sys.executable, str(wrapper)]
         if getattr(sys, "frozen", False):
             from .bundle import bundle_root
             root = bundle_root()
             if root is None:
                 raise ValueError("frozen worker requires a complete QCS bundle")
-            # The frozen ELF loader itself needs bundled shared libraries before
-            # Python can start. Reuse our trusted launcher after sanitizing the
-            # environment; never copy an ambient LD_LIBRARY_PATH into workers.
-            launcher, entry = str(root / "bin/qcs"), "__worker__"
-        launch = [launcher, entry, str(max(1, math.ceil(self.timeout))),
+            worker = root / "bin/qcs-worker"
+            # Older bundles may still use the frozen launcher.
+            launcher = [str(worker)] if worker.is_file() else [str(root / "bin/qcs"), "__worker__"]
+        launch = [*launcher, str(max(1, math.ceil(self.timeout))),
                   str(memory_limit), *command]
         proc = subprocess.Popen(
             launch, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

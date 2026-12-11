@@ -375,6 +375,15 @@ def build(args):
         subprocess.run([str(item) for item in command], cwd=REPOSITORY, check=True)
         shutil.copytree(temporary / "frozen/qcs-core", root / "lib/qcs", symlinks=True)
         licenses.record(root / "lib/qcs/qcs-core", root / "lib/qcs/qcs-core", pyinstaller=True)
+        worker = root / "bin/qcs-worker"
+        subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-O2", "-Wall", "-Wextra",
+                        "-o", str(worker), str(REPOSITORY / "scripts/native/process_worker.c")], check=True)
+        worker.chmod(0o755)
+        licenses.records["bin/qcs-worker"] = {
+            "component": "Quantum Content Server worker launcher", "licenses": ["LICENSE"],
+            "source_url": "https://github.com/WebWalker3D/QLHttp-Server",
+            "sha256": sha256(worker),
+        }
         analysis = ast.literal_eval((temporary / "work/qcs-core/Analysis-00.toc").read_text())
         for relative, source, kind in binary_entries(analysis):
             destination = root / "lib/qcs/_internal" / relative
