@@ -398,6 +398,8 @@ def build(args):
         dependencies = dict(ldd_dependencies(root / "lib/qcs/qcs-core", environment))
         for source, destination, flags in source_files:
             shutil.copy2(source, destination)
+            if flags.get("node"):
+                destination.chmod(0o755)
             licenses.record(destination, source, **flags)
             for name, library in ldd_dependencies(source, environment):
                 previous = dependencies.get(name)
