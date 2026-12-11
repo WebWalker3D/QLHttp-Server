@@ -37,5 +37,37 @@
       "verified_requests": 216
     },
     "errors": {}
+  },
+  "sustained": {
+    "node-http": {
+      "verified_requests": 83952,
+      "request_errors": 0,
+      "trial_rows": 3
+    },
+    "apache": {
+      "verified_requests": 113446,
+      "request_errors": 0,
+      "trial_rows": 3
+    },
+    "nginx-h3": {
+      "verified_requests": 103320,
+      "request_errors": 1,
+      "trial_rows": 3
+    },
+    "nginx-http": {
+      "verified_requests": 153172,
+      "request_errors": 0,
+      "trial_rows": 3
+    },
+    "qcs": {
+      "verified_requests": 3346,
+      "request_errors": 0,
+      "trial_rows": 3
+    },
+    "nginx-https": {
+      "verified_requests": 138709,
+      "request_errors": 0,
+      "trial_rows": 3
+    }
   }
 }

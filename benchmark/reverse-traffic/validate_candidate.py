@@ -12,13 +12,19 @@ from summarize import load
 from validate import validate
 
 
-def check_requests(path, expected_rows):
+def check_requests(path, workload, rtt_ms, losses):
     rows = load(path)
-    if len(rows) != expected_rows:
-        raise ValueError(f"{path}: expected {expected_rows} trial rows, found {len(rows)}")
+    expected = Counter((rtt_ms, loss, trial) for loss in losses for trial in range(1, 4))
+    actual = Counter()
     counts = Counter(trial_rows=len(rows))
     errors = Counter()
     for row in rows:
+        network = row["network"]
+        if (row["endpoint"], row["workload"], row["mode"]) != ("qcs", workload, "reused"):
+            raise ValueError(f"{path}: unexpected endpoint, workload or mode in {row}")
+        if network["rate_mbit"] or network["outage"]:
+            raise ValueError(f"{path}: unexpected rate or outage in {network}")
+        actual[network["rtt_ms"], network["loss_percent"], row["trial"]] += 1
         if row.get("setup_error"):
             counts["setup_failures"] += 1
             errors[row["setup_error"]] += 1
@@ -35,6 +41,8 @@ def check_requests(path, expected_rows):
                 if request["response_bytes"] != request["expected_bytes"]:
                     raise ValueError(f"{path}: invalid byte count in {request}")
                 counts["verified_requests"] += 1
+    if actual != expected:
+        raise ValueError(f"{path}: missing {expected - actual}, unexpected {actual - expected}")
     return dict(counts=counts, errors=errors)
 
 
@@ -47,8 +55,25 @@ def main():
         phase: validate(args.results / phase, phase, endpoints, 3)
         for phase in ("loopback", "network")
     }
-    results["bulk_loss"] = check_requests(args.results / "bulk-loss" / "trials.jsonl", 12)
-    results["gallery"] = check_requests(args.results / "gallery" / "trials.jsonl", 3)
+    results["bulk_loss"] = check_requests(
+        args.results / "bulk-loss" / "trials.jsonl", "1024k.bin", 25, (0, .1, 1, 3)
+    )
+    results["gallery"] = check_requests(args.results / "gallery" / "trials.jsonl", "page", 0, (0,))
+    sustained = load(args.results / "sustained" / "trials.jsonl")
+    expected = Counter(
+        (endpoint.name, trial) for endpoint in ENDPOINTS
+        if endpoint.name not in {"qcs-static", "nginx-fpm"} for trial in range(1, 4)
+    )
+    if Counter((row["endpoint"], row["trial"]) for row in sustained) != expected:
+        raise ValueError("Incomplete sustained trial coverage")
+    sustained_counts = {}
+    for row in sustained:
+        calls = len(row["call_us"])
+        if len(row["ttfb_us"]) != calls or len(row["response_us"]) != calls:
+            raise ValueError(f"Inconsistent sustained samples for {row['endpoint']} trial {row['trial']}")
+        totals = sustained_counts.setdefault(row["endpoint"], Counter())
+        totals.update(verified_requests=calls, request_errors=len(row["error_details"]), trial_rows=1)
+    results["sustained"] = sustained_counts
     print(json.dumps(results, indent=2))
 
 
