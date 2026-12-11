@@ -1,0 +1,1 @@
+{"assets": ["quantum-leap-6.2.4-linux-x86_64-gnu.tar.gz", "quantum_leap_transport-6.2.4-py3-none-any.whl", "quantum_leap_transport-6.2.4.tar.gz", "verification.json", "release-manifest.json", "SHA256SUMS"], "source_commit": "5679e658b9d2d7ee7e23b75d07cb265931ffb813", "source_dirty": false, "version": "6.2.4"}

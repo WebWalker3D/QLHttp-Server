@@ -71,7 +71,7 @@ The upstream PHP build includes the common extensions directly in the executable
 
 The bundled ini suppresses error disclosure, disables `allow_url_include` and common subprocess functions, and uses temporary storage for sessions. Operators can supply a per-site `php_ini` outside the web root for explicit data/session paths and required capabilities. These settings are not a sandbox. See [SECURITY.md](SECURITY.md).
 
-PHP forms, multipart parsing, includes, sessions, redirects and repeated cookies have real interpreter fixtures. **A database server is not bundled.** MySQL drivers provide client connectivity; they do not make WordPress independent of a MySQL-compatible server. A full WordPress install/login/update/upload qualification remains an acceptance gate.
+PHP forms, multipart parsing, includes, sessions, redirects and repeated cookies have real interpreter fixtures. **A database server is not bundled.** MySQL drivers provide client connectivity; they do not make WordPress independent of a MySQL-compatible server. The [WordPress acceptance run](../benchmark/release-qualification/README.md) covers installation, login, multipart media, a core update, and database migration through encrypted QCS requests.
 
 ## Node contract
 

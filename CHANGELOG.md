@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Pin Quantum Leap 6.2.4 with QLS6 bulk scheduling and short-deadline handshake recovery.
+- Refill QLH1 responses in bounded batches and reduce reusable receipt latency.
+- Use a native worker launcher with existing limits and preserve Node executable mode.
+- Resolve ICU and EXSLT notices when rebuilding a portable bundle from supplied Ubuntu libraries.
+
 ## 0.2.0 — alpha overhaul
 
 ### Added

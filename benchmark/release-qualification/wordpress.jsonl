@@ -1,0 +1,16 @@
+{"path": "/wp-admin/install.php", "status": 200, "bytes": 7075, "sha256": "0d3d57021bdaa947b9020c0afdc7c59bdcc82dcd0e72eb7fe80d1b4e882eafd6"}
+{"path": "/wp-admin/install.php", "status": 200, "bytes": 3807, "sha256": "4f2d3760b32f69caef2828d0fd2f0e4919d961077221444d828fe6b09a56e025"}
+{"path": "/wp-login.php", "status": 200, "bytes": 5608, "sha256": "8b7e8d019e3e6b55d06d9f18aee2efd04c73c0d25f9ebcb36d081a7f2f4fa64b"}
+{"path": "/wp-login.php", "status": 302, "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"path": "/wp-admin/", "status": 200, "bytes": 131065, "sha256": "8d756e37853da19909fc4710f898b2ddcb1510bb797ae9b1b6d3f3d81ad1459a"}
+{"path": "/wp-admin/media-new.php", "status": 200, "bytes": 88339, "sha256": "f69ac9c1b60709d9f819ede70ad14e29684ca3afbc45e0cbc8528424a3970389"}
+{"path": "/wp-admin/async-upload.php", "status": 200, "bytes": 1051, "sha256": "d57b2bcea119a060cb05f1446b19775aa965ba4effc34a1719e0e10eebcf4263"}
+{"path": "/wp-content/uploads/2026/12/qcs-fixture.png", "status": 200, "bytes": 68, "sha256": "96f780c805e9a457a97694b5a8d1514597415ad54516ae7ecc9cd6602dd35ec3"}
+{"path": "/wp-admin/update-core.php", "status": 200, "bytes": 88636, "sha256": "ff4aa9260941bb8a97b337fdaf10b0c7ea8a01314b7616c7a3959dab9285511d"}
+{"path": "/wp-admin/update-core.php", "status": 200, "bytes": 86221, "sha256": "4b05a2ec430686b10ae0853debb333318262240ee74e3756ed4645359cdc6ba5"}
+{"path": "/wp-admin/index.php", "status": 302, "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"path": "/wp-admin/upgrade.php", "status": 200, "bytes": 1484, "sha256": "24d2a413a11b6b2d8fecc6d46c8d58b96d9f052c7b136c9c9fe9dfd766d92c1b"}
+{"path": "/wp-admin/upgrade.php", "status": 200, "bytes": 1283, "sha256": "ea62196f730dee1086a44e0d9c244eb6e85dba8c541e13c5fe417279506a0876"}
+{"path": "/wp-admin/index.php", "status": 200, "bytes": 149621, "sha256": "97118199a9cb2120b6a07790d5f24ffa48e4975830edf33e13e9bb75acff872c"}
+{"path": "/wp-content/uploads/2026/12/qcs-fixture.png", "status": 200, "bytes": 68, "sha256": "96f780c805e9a457a97694b5a8d1514597415ad54516ae7ecc9cd6602dd35ec3"}
+{"passed": ["install", "login", "upload", "byte-verification", "core-update", "post-update-login-state", "post-update-media"], "wordpress": "7.2"}

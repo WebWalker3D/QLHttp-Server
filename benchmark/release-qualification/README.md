@@ -1,0 +1,53 @@
+# QCS 0.2.1 and Quantum Leap 6.2.4 release qualification
+
+The candidate branches are local. The QCS wheel pins Quantum Leap to
+`5679e658b9d2d7ee7e23b75d07cb265931ffb813`. Public source installation
+requires that exact object to be reachable on the Quantum Leap upstream.
+The portable bundle embeds the pinned source and can be verified offline.
+
+## Portable artifact
+
+The production builder ran on Ubuntu 24.04 using the pinned QCS and
+Quantum Leap source revisions and the previously qualified PHP and Node
+binaries. The clean smoke test verified the compressed archive's SHA-256,
+extracted the archive, and ran the packaged self-test in an offline
+Ubuntu 24.04 container with the extracted bundle mounted read-only.
+The binary reports QCS 0.2.1 and Quantum Leap 6.2.4. It verified static
+serving, HEAD, byte ranges, conditional responses, PHP and Node through
+the encrypted hybrid suite. [Archive checks](portable-archive-smoke.txt)
+
+The [Fedora qualification](../handshake-qualification/README.md) established
+375 of 375 verified impairment requests on the same application and transport
+implementation before the version metadata update.
+
+## WordPress acceptance
+
+The portable candidate served a disposable installation over pinned
+hybrid suite-2 QCS. MariaDB 11.4.14 ran in a rootless Podman container
+with its port mapped only to `127.0.0.1`. The [request log](wordpress.jsonl)
+records verified response bytes and hashes for these operations:
+
+- Install WordPress 7.1.5 and authenticate its administrator.
+- Upload a PNG as authenticated multipart media and compare the retrieved
+  bytes with the original.
+- Run the WordPress 7.2 core updater from the authenticated admin form,
+  complete its database migration, then reopen the authenticated dashboard.
+- Retrieve the same uploaded media and verify bytes again.
+
+The fixture used published WordPress archives verified against pinned
+SHA-256 hashes and the upstream release checksums. Its must-use plugin
+supplies the update descriptor with a local archive. WordPress's own
+upgrader performs the file replacement and database migration. That
+fixture isolates the application compatibility test from the live
+WordPress update service. [WordPress release archive](https://wordpress.org/download/releases/)
+
+Run [prepare_wordpress.py](prepare_wordpress.py) with the WordPress 7.1.5
+tar.gz, WordPress 7.2 ZIP, a new work directory and a disposable MariaDB
+instance. The database env file supplies `MARIADB_DATABASE`,
+`MARIADB_USER`, and `MARIADB_PASSWORD`. Give QCS fresh fixture identities,
+set its root to the generated `wordpress` directory, enable bundled PHP,
+set a 55-second PHP handler timeout and a 60-second request timeout, and
+use authority `demo.ql:443`. Start the server, then run
+[wordpress_smoke.py](wordpress_smoke.py) with the client TOML and the generated
+WordPress root. The client uses the installed candidate QCS and Quantum Leap
+modules, including their ordinary QLH1 response verification.
