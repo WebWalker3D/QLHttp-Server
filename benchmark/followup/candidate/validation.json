@@ -1,0 +1,28 @@
+{
+  "loopback": {
+    "counts": {
+      "trial_rows": 54,
+      "failed_priming_attempts": 0,
+      "measured_requests": 2799,
+      "verified_requests": 2799
+    },
+    "errors": {}
+  },
+  "network": {
+    "counts": {
+      "trial_rows": 147,
+      "failed_priming_attempts": 0,
+      "measured_requests": 375,
+      "verified_requests": 375,
+      "recovery_probes": 6,
+      "verified_recovery_probes": 6
+    },
+    "errors": {}
+  },
+  "bulk_loss": {
+    "trials": 12,
+    "measured": 36,
+    "verified": 36,
+    "errors": []
+  }
+}

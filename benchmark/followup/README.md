@@ -38,6 +38,27 @@ The forced write-timeout test fails on the preceding transport because it charge
 
 [Alternating qualification records](qualification.jsonl) · [Forced timeout before](send-tick-unit-before.txt) · [Forced timeout after](send-tick-unit-after.txt)
 
+### Loopback matrix
+
+The selected build completed all 54 QCS loopback trial rows with no measured request errors. The reusable JSON path remains below 5 ms at the median. Bulk goodput improved modestly and remains below the 50 MiB/s target.
+
+| Measure | Immutable Fedora baseline | Previous candidate | Selected follow-up |
+|---|---:|---:|---:|
+| Reused JSON client-call P50 | 15.30 ms | 4.82 ms | 4.80 ms |
+| 8 MiB verified goodput | 4.77 MiB/s | 5.59 MiB/s | 5.80 MiB/s |
+| 8 MiB server CPU per verified response | 1,468 ms | 1,190 ms | 1,032 ms |
+| 8 MiB peak server process-tree RSS | 86.28 MiB | 88.08 MiB | 86.22 MiB |
+
+The new bundle uses the same local Python toolchain as the previous candidate. The original frozen Fedora baseline used a different Python build.
+
+### Impairment and recovery matrix
+
+The full QCS workload subset verified **2,799 loopback requests**, **375 impairment requests** and **36 independently seeded bulk-loss requests**, with no measured errors. At 200 ms RTT and zero configured loss, the 64 KiB cell verified **all nine requests** at a median **0.789 s**. The immutable baseline verified nine at **1.631 s**. The previous candidate verified six and recorded one deadline with two reconnect-required follow-ons.
+
+In the 250 ms outage at 50 ms RTT, the same QCS association remained usable in all three trials. The median interrupted response was **755.7 ms**, compared with **756.8 ms** at the immutable baseline. All six post-outage probes verified. The HTTP reference servers were not repeated in this follow-up because the changes are confined to the QLS6 subject.
+
+[Matrix verification](candidate/validation.json) · [Loopback CSV](candidate/loopback.csv) · [Network CSV](candidate/network.csv) · [Bulk-loss CSV](candidate/bulk-loss.csv)
+
 ## Reproduction
 
 Run each variant separately in the existing private namespace helper. The variant source checkout precedes any installed Quantum Leap package on `PYTHONPATH`. Keep the cryptography package, host CPU policy and QCS revision fixed.

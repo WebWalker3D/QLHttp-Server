@@ -1,0 +1,18 @@
+{
+  "attempts": [
+    {
+      "name": "qcs",
+      "ready_s": 0.09670875401934609,
+      "command": [
+        "/tmp/qcs-followup-final/bin/qcs",
+        "serve",
+        "--config",
+        "/tmp/qcs-bench-d02rxtt_/qcs/server.toml"
+      ]
+    }
+  ],
+  "failures": {},
+  "idle_rss": {
+    "qcs": 35946496
+  }
+}
