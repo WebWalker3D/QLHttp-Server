@@ -1,0 +1,1 @@
+{"checks": ["static", "head", "range", "conditional", "php", "node"], "crypto_suite": 2, "ok": true, "quantum_leap": "6.2.4", "version": "0.2.1"}

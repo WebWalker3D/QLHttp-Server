@@ -1,8 +1,7 @@
 # QCS 0.2.1 and Quantum Leap 6.2.4 release qualification
 
-The candidate branches are local. The QCS wheel pins Quantum Leap to
-`5679e658b9d2d7ee7e23b75d07cb265931ffb813`. Public source installation
-requires that exact object to be reachable on the Quantum Leap upstream.
+The QCS candidate branch is local. The QCS wheel pins Quantum Leap to
+`5679e658b9d2d7ee7e23b75d07cb265931ffb813`. The [upstream candidate branch](https://github.com/WebWalker3D/Quantum-Leap/tree/candidate/6.2.4) now exposes that exact commit.
 The portable bundle embeds the pinned source and can be verified offline.
 
 ## Portable artifact
@@ -121,8 +120,10 @@ by fresh offline clones. Those source handoff files are local at
 [checksums](rehearsal/source-bundle-SHA256SUMS.txt).
 [Ancestry](rehearsal/upstream-ancestry.txt) · [Offline source checks](rehearsal/source-bundle-checks.txt)
 
-The upstream handoff starts by making Quantum Leap `5679e65` reachable
-on a non-release candidate branch. The QCS candidate can then resolve its
-existing immutable source dependency on GitHub. Moving an explicit
+Quantum Leap `5679e65` was pushed to its non-release candidate branch.
+A fresh virtual environment installed the QCS wheel with the exact GitHub
+dependency and passed all six encrypted self-tests. This install used the
+public GitHub URL without a local mirror.
+[Installed source](public-pin-versions.json) · [Installed-wheel self-test](public-pin-smoke.json) · [Hosted CI](https://github.com/WebWalker3D/Quantum-Leap/actions/runs/48827362788) Moving an explicit
 release activation commit to a branch matched by the Quantum Leap release
 workflow is a distinct action that can publish a release.
