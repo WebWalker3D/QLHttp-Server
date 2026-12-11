@@ -1,6 +1,6 @@
 # QCS QLH1 implementation profile
 
-QCS implements the bounded RAW subset of the [Quantum Leap QLH1 draft](https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/QLHTTP_DRAFT.md). The transport is pinned to **Quantum Leap 6.2.3**. The QCS configuration defaults to hybrid **X25519 + ML-KEM-768, suite 2**, with the configured ML-DSA-65 identities and peer pin. Suite 1 is available only by explicit configuration at both endpoints; there is no cryptographic downgrade negotiation.
+QCS implements the bounded RAW subset of the [Quantum Leap QLH1 draft](https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/QLHTTP_DRAFT.md). The transport is pinned to **Quantum Leap 6.2.4**. The QCS configuration defaults to hybrid **X25519 + ML-KEM-768, suite 2**, with the configured ML-DSA-65 identities and peer pin. Suite 1 is available only by explicit configuration at both endpoints; there is no cryptographic downgrade negotiation.
 
 This is a QCS implementation contract. It does **not** freeze the upstream QLH1 draft, provide an independent Rust implementation, or register a browser scheme. QCS and its client must agree on authority, service, scope and configured limits exactly. Selecting different numerical limits in WELCOME remains a future extension of this implementation; unsupported offers fail closed.
 

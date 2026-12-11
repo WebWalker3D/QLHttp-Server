@@ -1,6 +1,6 @@
 # Portable QCS runtime distribution
 
-QCS 0.2.0 includes an executable Linux bundle builder. It freezes QCS and Python with PyInstaller and packages explicitly supplied PHP-CGI, Node, selected PHP extensions and their ELF shared-library dependencies. The target machine does not need a Python/PHP/Node installation, Nginx, Apache or PHP-FPM.
+QCS 0.2.1 includes an executable Linux bundle builder. It freezes QCS and Python with PyInstaller and packages explicitly supplied PHP-CGI, Node, selected PHP extensions and their ELF shared-library dependencies. The target machine does not need a Python/PHP/Node installation, Nginx, Apache or PHP-FPM.
 
 This is a Linux/glibc distribution, not a universal static binary. It still requires the target operating system's compatible glibc, ELF loader and `/bin/sh`. The CI target is **Ubuntu 24.04 x86_64**. A bundle built on a newer platform must not be advertised as supporting older glibc hosts without testing there.
 
@@ -42,7 +42,7 @@ python scripts/build_bundle.py \
   --node /path/to/node-v24.22.3/bin/node \
   --node-license /path/to/node-v24.22.3/LICENSE \
   --license-dir /usr/share/doc \
-  --output dist/quantum-content-server-0.2.0-linux-x86_64
+  --output dist/quantum-content-server-0.2.1-linux-x86_64
 ```
 
 The outputs must not exist. The PHP archive hash is pinned to [the official release record](https://www.php.net/releases/index.php?json&version=8.4.27); the source builder records its URL, hash, configure flags and PHP license/embedded-component notices. For runtimes extracted outside the host filesystem, supply `--library-path` for their dependency directory and `--license-dir` for their copyright tree. `--input-manifest` can record verified Debian archive names, versions and SHA-256 values; the referenced `.deb` files must be beside it. See `--help` for the complete input interface.

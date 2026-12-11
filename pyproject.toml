@@ -14,7 +14,7 @@ authors = [{name = "Blaine Bouvier"}]
 keywords = ["quantum-leap", "qlhttp", "post-quantum", "content-server", "php", "cgi", "static-sites"]
 classifiers = ["Development Status :: 3 - Alpha", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP :: HTTP Servers"]
 dependencies = [
-  "quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@151ffb7e9549465cb1704d0283c59fc696da2432",
+  "quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@5679e658b9d2d7ee7e23b75d07cb265931ffb813",
 ]
 
 [project.scripts]

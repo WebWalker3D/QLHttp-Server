@@ -86,11 +86,11 @@ jobs:
             --php-source-manifest /tmp/qcs-php/source.json \
             --node "$node_path" --node-license /tmp/qcs-node-LICENSE \
             --license-dir /usr/share/doc \
-            --output dist/quantum-content-server-0.2.0-linux-x86_64
+            --output dist/quantum-content-server-0.2.1-linux-x86_64
       - name: Verify relocation and clean-host execution
         run: |
           mkdir -p '/tmp/qcs relocation'
-          cp -a dist/quantum-content-server-0.2.0-linux-x86_64 '/tmp/qcs relocation/bundle'
+          cp -a dist/quantum-content-server-0.2.1-linux-x86_64 '/tmp/qcs relocation/bundle'
           docker run --rm --network none \
             -v '/tmp/qcs relocation/bundle:/opt/qcs bundle:ro' ubuntu:24.04 \
             /bin/sh -ec '
@@ -112,14 +112,14 @@ jobs:
             '
       - name: Archive and checksum
         run: |
-          tar -czf dist/quantum-content-server-0.2.0-linux-x86_64.tar.gz -C dist quantum-content-server-0.2.0-linux-x86_64
+          tar -czf dist/quantum-content-server-0.2.1-linux-x86_64.tar.gz -C dist quantum-content-server-0.2.1-linux-x86_64
           cd dist
-          sha256sum quantum-content-server-0.2.0-linux-x86_64.tar.gz > SHA256SUMS
+          sha256sum quantum-content-server-0.2.1-linux-x86_64.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: qcs-0.2.0-linux-x86_64
+          name: qcs-0.2.1-linux-x86_64
           path: |
-            dist/quantum-content-server-0.2.0-linux-x86_64.tar.gz
+            dist/quantum-content-server-0.2.1-linux-x86_64.tar.gz
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
