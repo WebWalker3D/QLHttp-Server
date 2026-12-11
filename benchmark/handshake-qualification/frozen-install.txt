@@ -1,0 +1,38 @@
+Processing /home/blaine/Quantum-Leap-reverse-index
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Processing ./.
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: quantum-leap-transport, quantum-content-server
+  Building wheel for quantum-leap-transport (pyproject.toml): started
+  Building wheel for quantum-leap-transport (pyproject.toml): finished with status 'done'
+  Created wheel for quantum-leap-transport: filename=quantum_leap_transport-6.2.3-py3-none-any.whl size=177793 sha256=91b5c6cdce8dcc3d85c4a45345e8d1e7b9ad67a4443054aa6e641d42a1d18910
+  Stored in directory: /home/blaine/.cache/pip/wheels/a4/d5/47/918ad572d9449bfc5bb5dad9e668315ef2ead7499f8a0d92e1
+  Building wheel for quantum-content-server (pyproject.toml): started
+  Building wheel for quantum-content-server (pyproject.toml): finished with status 'done'
+  Created wheel for quantum-content-server: filename=quantum_content_server-0.2.0-py3-none-any.whl size=58328 sha256=92b03e1b94a349c8b684e4cdef37787e0c95b43891a4f741d10d7cbdc4abad18
+  Stored in directory: /home/blaine/.cache/pip/wheels/91/89/a2/9c0c58064713abae0fe9e86693245c976c2b52ae3ba0e8445f
+Successfully built quantum-leap-transport quantum-content-server
+Installing collected packages: quantum-leap-transport, quantum-content-server
+  Attempting uninstall: quantum-leap-transport
+    Found existing installation: quantum-leap-transport 6.2.3
+    Uninstalling quantum-leap-transport-6.2.3:
+      Successfully uninstalled quantum-leap-transport-6.2.3
+  Attempting uninstall: quantum-content-server
+    Found existing installation: quantum-content-server 0.2.0
+    Uninstalling quantum-content-server-0.2.0:
+      Successfully uninstalled quantum-content-server-0.2.0
+
+Successfully installed quantum-content-server-0.2.0 quantum-leap-transport-6.2.3
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3.1
+[notice] To update, run: /tmp/qcs-perf-freeze-venv/bin/python -m pip install --upgrade pip

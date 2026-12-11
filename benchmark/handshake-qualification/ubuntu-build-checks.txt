@@ -1,0 +1,6 @@
+2b147973fd863c93ced60f325461fe0e262b91317b008e6a2d961f13e81af0e4 sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a
+5532ccc61c6bb30d2acb59110e6a7dad1ec739963d215ffbb19775602df0d8bf  /tmp/qcs-ubuntu-qualification.SSmSba/output/qcs-bundle/manifest.json
+755 /tmp/qcs-ubuntu-qualification.SSmSba/output/qcs-bundle/runtimes/node/bin/node.real
+755 /tmp/qcs-ubuntu-qualification.SSmSba/output/qcs-bundle/bin/qcs-worker
+a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01  /tmp/qcs-ubuntu-qualification.SSmSba/output/qcs-bundle/runtimes/node/bin/node.real
+1ca23f82ccc81c8a24f03ff75cc8548586aa01204cead47b9bad647771658605  /tmp/qcs-ubuntu-qualification.SSmSba/output/qcs-bundle/runtimes/php/bin/php-cgi.real

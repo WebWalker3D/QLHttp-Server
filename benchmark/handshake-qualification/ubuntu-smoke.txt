@@ -1,0 +1,6 @@
+{"valid": true, "directory": "/opt/qcs bundle", "version": "0.2.0"}
+native-worker-ok
+{"checks": ["static", "head", "range", "conditional", "php", "node"], "crypto_suite": 2, "ok": true, "quantum_leap": "6.2.3", "version": "0.2.0"}
+{"bundled_node_available": true, "bundled_php": true, "client_config": "/tmp/example-site/client.toml", "created": "/tmp/example-site", "crypto_suite": 2, "server_config": "/tmp/example-site/server.toml"}
+{"authority": "demo.ql:443", "cgi_enabled": false, "crypto_suite": 2, "max_active_requests": 4, "max_body_bytes": 8388608, "node_enabled": false, "php_enabled": true, "root": "/tmp/example-site/site", "service": "qcs/site/v1", "valid": true}
+{"valid": true, "directory": "/opt/qcs bundle", "version": "0.2.0"}

@@ -1,0 +1,2 @@
+   Compiling quantum-leap v6.2.3 (/home/blaine/Quantum-Leap-reverse-index)
+    Finished `release` profile [optimized] target(s) in 11.12s
