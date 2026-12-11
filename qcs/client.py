@@ -31,8 +31,9 @@ class RemoteError(p.ProtocolError):
 
 
 class Client:
-    def __init__(self,connection,profile:p.Profile):
+    def __init__(self,connection,profile:p.Profile,*,_flush_receipt=True):
         self.connection,self.profile=connection,profile
+        self._flush_receipt=_flush_receipt
         self.control=p.Framer()
         self.events=deque()
         self.started=False
@@ -138,7 +139,7 @@ class Client:
             flush=getattr(self.connection,"poll_until_flushed",None)
             while time.monotonic()<until and (self.connection.pending or self.events):
                 event=self.events.popleft() if self.events else (
-                    flush(until) if flush else self._poll(until))
+                    flush(until) if flush and self._flush_receipt and not self.draining else self._poll(until))
                 if event is not None:self._idle_event(event)
                 if self.connection.closed:break
         except (OSError,RuntimeError,ValueError,BufferError):
@@ -257,4 +258,6 @@ class Client:
 
 def fetch(connection,profile:p.Profile,target:str,method="GET",timeout=30,*,body:bytes=b"",fields=()):
     """One verified exchange; use Client for several requests on one session."""
-    return Client(connection,profile).request(target,method,body,fields,timeout)
+    # A one-shot caller can release its carrier as soon as this returns.
+    # Keep the existing bounded polling handoff for peer close traffic.
+    return Client(connection,profile,_flush_receipt=False).request(target,method,body,fields,timeout)
