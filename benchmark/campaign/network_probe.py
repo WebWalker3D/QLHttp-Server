@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from time import monotonic
 from types import SimpleNamespace
 
 
@@ -20,6 +21,9 @@ def main():
     parser.add_argument("--loss-percent", type=float, default=0)
     parser.add_argument("--workload", default="64k.bin")
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--seed", type=int, default=46321)
+    parser.add_argument("--network-timeout", type=float, default=3)
+    parser.add_argument("--trace-handshake", action="store_true")
     parser.add_argument("--server-source", type=Path)
     parser.add_argument("--transport-source", type=Path)
     args = parser.parse_args()
@@ -46,11 +50,42 @@ def main():
                 ready = log_ready('"listening"')
             pid = dep.launch("qcs", command, ready)
             network = Network(args.rtt_ms, args.loss_percent)
-            network.apply(46321 + args.trial)
+            network.apply(args.seed + args.trial)
             endpoint = next(ep for ep in ENDPOINTS if ep.name == "qcs")
-            row = benchmark_trial(endpoint, dep, [pid], args.workload, args.fresh,
-                                  network, args.trial,
-                                  SimpleNamespace(timeout=12, network_timeout=3, smoke=False, seed=46321))
+            options = SimpleNamespace(timeout=12, network_timeout=args.network_timeout,
+                                      smoke=False, seed=args.seed)
+            if args.trace_handshake:
+                from unittest.mock import patch
+                from quantum_leap import transport, wire
+
+                trace = []
+                send = transport.flight
+                exchange = transport.exchange
+                start = monotonic()
+
+                def record_flight(sock, address, packets, end):
+                    record = dict(timestamp_s=monotonic() - start, remaining_s=end - monotonic())
+                    trace.append(record)
+                    try:
+                        return send(sock, address, packets, end)
+                    except TimeoutError:
+                        record["timed_out"] = True
+                        raise
+
+                def record_exchange(sock, address, sid, outgoing, accept, end, collector=None, *, suite=1, **options):
+                    kind, _, _ = wire.parse(outgoing[0], suite)
+                    stage = dict(kind=kind, timestamp_s=monotonic() - start)
+                    trace.append(stage)
+                    try:
+                        return exchange(sock, address, sid, outgoing, accept, end, collector, suite=suite, **options)
+                    finally:
+                        stage["elapsed_s"] = monotonic() - start - stage["timestamp_s"]
+
+                with patch.object(transport, "flight", record_flight), patch.object(transport, "exchange", record_exchange):
+                    row = benchmark_trial(endpoint, dep, [pid], args.workload, args.fresh, network, args.trial, options)
+                row["handshake_trace"] = trace
+            else:
+                row = benchmark_trial(endpoint, dep, [pid], args.workload, args.fresh, network, args.trial, options)
             row["variant"] = args.label
             row["qdisc"] = json.loads(run("tc", "-s", "-j", "qdisc", "show", "dev", "lo"))
             print(json.dumps(row), flush=True)

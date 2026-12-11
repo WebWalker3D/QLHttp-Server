@@ -1,0 +1,42 @@
+E
+======================================================================
+ERROR: test_hybrid_session_recovers_two_lost_init_fragments_before_deadline (test_session.SessionSocketTests.test_hybrid_session_recovers_two_lost_init_fragments_before_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 228, in exchange
+    flight(sock, addr, outgoing, end)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 194, in flight
+    _write(sock, addr, data, end)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 181, in _write
+    sock.settimeout(remaining(end))
+                    ~~~~~~~~~^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 75, in remaining
+    raise TimeoutError("Quantum Leap deadline expired")
+TimeoutError: Quantum Leap deadline expired
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/blaine/Quantum-Leap-reverse-index/tests/test_session.py", line 905, in test_hybrid_session_recovers_two_lost_init_fragments_before_deadline
+    with s.connect(sender, listener.getsockname(), self.client_key,
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   self.server_key.public_key(), 3, suite=2):
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/session.py", line 1218, in connect
+    sid, records = t._handshake(sock, addr, identity, peer, carrier,
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              crypto.service_id(SERVICE), budget, end, suite=suite)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 324, in _handshake
+    auth, provisional = exchange(sock, addr, sid, offer, response, end, collector, suite=suite)
+                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/qls6-recovery-control/quantum_leap/transport.py", line 230, in exchange
+    raise _FlightTimeout("handshake write timed out") from exc
+quantum_leap.transport._FlightTimeout: handshake write timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 4.017s
+
+FAILED (errors=1)
