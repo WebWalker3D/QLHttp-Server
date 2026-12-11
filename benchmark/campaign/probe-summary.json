@@ -1,0 +1,737 @@
+{
+  "native-loopback": [
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 0.6373,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 1.3135,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 0.6205,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 1.3005,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 0.5603,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 1.278,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 0.5387,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 3,
+      "errors": 0,
+      "elapsed_p50_s": 1.2611,
+      "retransmissions": 0
+    }
+  ],
+  "native-impairment": [
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.63975,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.78845,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.62565,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.7737499999999999,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.5622,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.72105,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.5372,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 0,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.71265,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.02115,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.89245,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.9993000000000001,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.8773,
+      "retransmissions": 1
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.9471,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.7919,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.92065,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 10,
+      "loss_percent": 0,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 0.8331,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.59345,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.54265,
+      "retransmissions": 6
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.5634000000000001,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.99455,
+      "retransmissions": 8
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.50145,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.041,
+      "retransmissions": 1
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.4807000000000001,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 25,
+      "loss_percent": 0.1,
+      "rate_mbit": 50,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 1.3534000000000002,
+      "retransmissions": 4
+    },
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 2.73815,
+      "retransmissions": 3
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 2.91425,
+      "retransmissions": 19
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 2.7127,
+      "retransmissions": 3
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 4.105650000000001,
+      "retransmissions": 20
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 2.6648,
+      "retransmissions": 3
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 3.11055,
+      "retransmissions": 14
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 2.6253,
+      "retransmissions": 3
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 50,
+      "loss_percent": 1,
+      "rate_mbit": 0,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 3.037,
+      "retransmissions": 19
+    },
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.332,
+      "retransmissions": 11
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.0815,
+      "retransmissions": 49
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.4665,
+      "retransmissions": 11
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 11.393550000000001,
+      "retransmissions": 62
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.2432,
+      "retransmissions": 11
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 9.66685,
+      "retransmissions": 79
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 6.1485,
+      "retransmissions": 6
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 100,
+      "loss_percent": 3,
+      "rate_mbit": 10,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.6497,
+      "retransmissions": 48
+    },
+    {
+      "case": "python-to-python/direct",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.155899999999999,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-python/stream",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 4.5613,
+      "retransmissions": 91
+    },
+    {
+      "case": "python-to-rust/direct",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.1406,
+      "retransmissions": 0
+    },
+    {
+      "case": "python-to-rust/stream",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.596499999999999,
+      "retransmissions": 22
+    },
+    {
+      "case": "rust-to-python/direct",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.07615,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-python/stream",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 5.51565,
+      "retransmissions": 194
+    },
+    {
+      "case": "rust-to-rust/direct",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 8.04,
+      "retransmissions": 0
+    },
+    {
+      "case": "rust-to-rust/stream",
+      "rtt_ms": 200,
+      "loss_percent": 0,
+      "rate_mbit": 100,
+      "trials": 2,
+      "errors": 0,
+      "elapsed_p50_s": 7.43275,
+      "retransmissions": 186
+    }
+  ],
+  "source-baseline": [
+    {
+      "label": "source-baseline",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 4.359405487775803,
+      "call_p50_ms": 15.126343496376649,
+      "goodput_mib_s": 0.002148436396075158,
+      "median_cpu_pct": 19.854183682887474,
+      "max_rss_mib": 47.62890625
+    },
+    {
+      "label": "source-baseline",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1535.576851980295,
+      "call_p50_ms": 1546.235196001362,
+      "goodput_mib_s": 5.0922367147819205,
+      "median_cpu_pct": 83.17319967477137,
+      "max_rss_mib": 76.12890625
+    }
+  ],
+  "timer-only": [
+    {
+      "label": "timer-only",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 4.075191973242909,
+      "call_p50_ms": 14.827868493739516,
+      "goodput_mib_s": 0.002153342216921415,
+      "median_cpu_pct": 19.92302619221105,
+      "max_rss_mib": 49.15625
+    },
+    {
+      "label": "timer-only",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1468.7404809519649,
+      "call_p50_ms": 1479.5325250015594,
+      "goodput_mib_s": 5.177878059182803,
+      "median_cpu_pct": 82.19881418952701,
+      "max_rss_mib": 77.65625
+    }
+  ],
+  "receipt-only": [
+    {
+      "label": "receipt-only",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 3.213394491467625,
+      "call_p50_ms": 4.668516485253349,
+      "goodput_mib_s": 0.006913733677340175,
+      "median_cpu_pct": 45.023137376174596,
+      "max_rss_mib": 50.33984375
+    },
+    {
+      "label": "receipt-only",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1584.3968339613639,
+      "call_p50_ms": 1585.1592049584724,
+      "goodput_mib_s": 5.058928158452472,
+      "median_cpu_pct": 83.76329413871149,
+      "max_rss_mib": 78.58984375
+    }
+  ],
+  "feedback-only": [
+    {
+      "label": "feedback-only",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 4.485097015276551,
+      "call_p50_ms": 15.20901350886561,
+      "goodput_mib_s": 0.002126696250865819,
+      "median_cpu_pct": 20.769632505396896,
+      "max_rss_mib": 48.83203125
+    },
+    {
+      "label": "feedback-only",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1611.7351169814356,
+      "call_p50_ms": 1622.6446619839408,
+      "goodput_mib_s": 4.899257886924808,
+      "median_cpu_pct": 82.67497684185614,
+      "max_rss_mib": 77.58203125
+    }
+  ],
+  "receive-only": [
+    {
+      "label": "receive-only",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 4.647276480682194,
+      "call_p50_ms": 15.441374998772517,
+      "goodput_mib_s": 0.0021040873450410493,
+      "median_cpu_pct": 22.610679268043587,
+      "max_rss_mib": 49.21484375
+    },
+    {
+      "label": "receive-only",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1499.6317970217206,
+      "call_p50_ms": 1510.09322097525,
+      "goodput_mib_s": 5.3042798289141775,
+      "median_cpu_pct": 83.5424073053983,
+      "max_rss_mib": 78.56640625
+    }
+  ],
+  "combined-source": [
+    {
+      "label": "combined-source",
+      "path": "/data.json",
+      "verified": 180,
+      "attempts": 180,
+      "response_p50_ms": 3.1521939963568,
+      "call_p50_ms": 4.60599351208657,
+      "goodput_mib_s": 0.006967152803982909,
+      "median_cpu_pct": 42.98218601078234,
+      "max_rss_mib": 47.49609375
+    },
+    {
+      "label": "combined-source",
+      "path": "/8192k.bin",
+      "verified": 9,
+      "attempts": 9,
+      "response_p50_ms": 1453.2730670180172,
+      "call_p50_ms": 1454.3058560229838,
+      "goodput_mib_s": 5.531132712322369,
+      "median_cpu_pct": 82.87548288019997,
+      "max_rss_mib": 76.97265625
+    }
+  ],
+  "launcher": {
+    "exec-true": {
+      "median_ms": 0.7023689977359027,
+      "trials": 30,
+      "verified": 30
+    },
+    "frozen-php": {
+      "median_ms": 77.63127548969351,
+      "trials": 30,
+      "verified": 30
+    },
+    "frozen-true": {
+      "median_ms": 57.49420847860165,
+      "trials": 30,
+      "verified": 30
+    },
+    "native-php": {
+      "median_ms": 19.331840478116646,
+      "trials": 30,
+      "verified": 30
+    },
+    "native-true": {
+      "median_ms": 1.054054475389421,
+      "trials": 30,
+      "verified": 30
+    }
+  }
+}

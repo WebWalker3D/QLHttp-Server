@@ -1,0 +1,14 @@
+.....................................F...
+======================================================================
+FAIL: test_retries_are_identical_and_single_rescue_respects_congestion (test_session.SessionState.test_retries_are_identical_and_single_rescue_respects_congestion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/blaine/Quantum-Leap-perf/tests/test_session.py", line 456, in test_retries_are_identical_and_single_rescue_respects_congestion
+    self.assertEqual(a._pending[0].attempts, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 41 tests in 5.700s
+
+FAILED (failures=1)

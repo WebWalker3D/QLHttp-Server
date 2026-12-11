@@ -1,0 +1,9 @@
+test_receive_publish_and_receipt_in_both_directions (test_interop.IPv6ObjectInterop.test_receive_publish_and_receipt_in_both_directions) ... ok
+test_object_fixture_exercises_all_four_shard_encodings (test_interop.InteropArguments.test_object_fixture_exercises_all_four_shard_encodings) ... ok
+test_selected_payload_size_bounds_before_setup (test_interop.InteropArguments.test_selected_payload_size_bounds_before_setup) ... ok
+test_timeout_outside_tool_range_rejected_before_resource_setup (test_interop.InteropArguments.test_timeout_outside_tool_range_rejected_before_resource_setup) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 9.368s
+
+OK

@@ -1,0 +1,74 @@
+48 INFO: PyInstaller: 6.19.0, contrib hooks: 2026.11
+48 INFO: Python: 3.14.10
+49 INFO: Platform: Linux-7.3.6-200.fc44.x86_64-x86_64-with-glibc2.43
+49 INFO: Python environment: /tmp/qcs-perf-freeze-venv
+50 INFO: wrote /tmp/qcs-candidate-r62nejto/qcs-core.spec
+51 INFO: Removing temporary files and cleaning cache in /home/blaine/.cache/pyinstaller
+328 INFO: Module search paths (PYTHONPATH):
+['/home/blaine/QLHttp-Server-perf',
+ '/usr/lib64/python314.zip',
+ '/usr/lib64/python3.14',
+ '/usr/lib64/python3.14/lib-dynload',
+ '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages',
+ '/tmp/qcs-perf-freeze-venv/lib/python3.14/site-packages',
+ '/home/blaine/QLHttp-Server-perf/scripts',
+ '/home/blaine/QLHttp-Server-perf',
+ '/home/blaine/Quantum-Leap-perf']
+433 INFO: Appending 'datas' from .spec
+434 INFO: checking Analysis
+434 INFO: Building Analysis because Analysis-00.toc is non existent
+434 INFO: Looking for Python shared library...
+439 INFO: Using Python shared library: /lib64/libpython3.14.so.1.0
+439 INFO: Running Analysis Analysis-00.toc
+439 INFO: Target bytecode optimization level: 0
+439 INFO: Initializing module dependency graph...
+443 INFO: Initializing module graph hook caches...
+448 INFO: Analyzing modules for base_library.zip ...
+1349 INFO: Processing standard module hook 'hook-encodings.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+1617 INFO: Processing standard module hook 'hook-pickle.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+1951 INFO: Processing standard module hook 'hook-difflib.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+1962 INFO: Processing standard module hook 'hook-heapq.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+4107 INFO: Caching module dependency graph...
+4140 INFO: Analyzing /home/blaine/QLHttp-Server-perf/scripts/bundle_entry.py
+4298 INFO: Processing standard module hook 'hook-cryptography.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+4680 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+4985 INFO: Analyzing hidden import 'quantum_leap.__main__'
+5097 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+5183 INFO: Processing standard module hook 'hook-xml.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+5450 INFO: Processing standard module hook 'hook-sysconfig.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+5453 INFO: Processing standard module hook 'hook-_ctypes.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks'
+5903 INFO: Analyzing hidden import 'qcs.__main__'
+5904 INFO: Processing module hooks (post-graph stage)...
+5979 INFO: Performing binary vs. data reclassification (39 entries)
+5989 INFO: Looking for ctypes DLLs
+5994 INFO: Analyzing run-time hooks ...
+5995 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks/rthooks'
+5998 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/_pyinstaller_hooks_contrib/rthooks'
+5998 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks/rthooks'
+6000 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/hooks/rthooks'
+6006 INFO: Creating base_library.zip...
+6021 INFO: Looking for dynamic libraries
+6263 INFO: Warnings written to /tmp/qcs-candidate-r62nejto/work/qcs-core/warn-qcs-core.txt
+6275 INFO: Graph cross-reference written to /tmp/qcs-candidate-r62nejto/work/qcs-core/xref-qcs-core.html
+6285 INFO: checking PYZ
+6286 INFO: Building PYZ because PYZ-00.toc is non existent
+6286 INFO: Building PYZ (ZlibArchive) /tmp/qcs-candidate-r62nejto/work/qcs-core/PYZ-00.pyz
+6420 INFO: Building PYZ (ZlibArchive) /tmp/qcs-candidate-r62nejto/work/qcs-core/PYZ-00.pyz completed successfully.
+6428 INFO: checking PKG
+6428 INFO: Building PKG because PKG-00.toc is non existent
+6428 INFO: Building PKG (CArchive) qcs-core.pkg
+6433 INFO: Building PKG (CArchive) qcs-core.pkg completed successfully.
+6433 INFO: Bootloader /tmp/qcs-perf-freeze-venv/lib64/python3.14/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run
+6433 INFO: checking EXE
+6433 INFO: Building EXE because EXE-00.toc is non existent
+6433 INFO: Building EXE from EXE-00.toc
+6434 INFO: Copying bootloader EXE to /tmp/qcs-candidate-r62nejto/work/qcs-core/qcs-core
+6434 INFO: Appending PKG archive to custom ELF section in EXE
+6444 INFO: Building EXE from EXE-00.toc completed successfully.
+6445 INFO: checking COLLECT
+6445 INFO: Building COLLECT because COLLECT-00.toc is non existent
+6445 INFO: Building COLLECT COLLECT-00.toc
+6459 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+6460 INFO: Build complete! The results are available in: /tmp/qcs-candidate-r62nejto/frozen
+{"checks": ["static", "head", "range", "conditional", "php", "node"], "crypto_suite": 2, "ok": true, "quantum_leap": "6.2.3", "version": "0.2.0"}
+{"valid": true, "directory": "/tmp/qcs-qualified-candidate", "version": "0.2.0"}

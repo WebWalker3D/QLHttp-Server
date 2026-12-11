@@ -1,0 +1,30 @@
+........................................................................................................E.....................................
+======================================================================
+ERROR: test_large_asset_streams_across_many_ql_records (test_ql_loopback.LiveQLHttpTests.test_large_asset_streams_across_many_ql_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/blaine/QLHttp-Server-perf/tests/test_ql_loopback.py", line 85, in test_large_asset_streams_across_many_ql_records
+    if errors:raise errors[0]
+              ^^^^^^^^^^^^^^^
+  File "/home/blaine/QLHttp-Server-perf/tests/test_ql_loopback.py", line 72, in receiver
+    serve_connection(conn,profile,Handlers(Site(tmp)),idle_seconds=12,max_requests=1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/blaine/QLHttp-Server-perf/qcs/server.py", line 355, in serve_connection
+    connection.poll(min(until,time.monotonic()+.01))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/blaine/Quantum-Leap-perf/quantum_leap/crypto.py", line 181, in call
+    result = method(owner, *args, **kwargs)
+  File "/home/blaine/Quantum-Leap-perf/quantum_leap/session.py", line 1009, in poll
+    return self._poll(deadline, stop_when_flushed=False)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/blaine/Quantum-Leap-perf/quantum_leap/session.py", line 1045, in _poll
+    send_wake, sent = self._send_one(deadline)
+                      ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/blaine/Quantum-Leap-perf/quantum_leap/session.py", line 649, in _send_one
+    raise TimeoutError("session retransmission attempts exhausted")
+TimeoutError: session retransmission attempts exhausted
+
+----------------------------------------------------------------------
+Ran 142 tests in 54.153s
+
+FAILED (errors=1)

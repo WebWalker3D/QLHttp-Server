@@ -1,0 +1,12 @@
+test_diagnostics_with_closed_pipe_preserve_exit_through_shutdown (test_cli.CLIOutcomes.test_diagnostics_with_closed_pipe_preserve_exit_through_shutdown) ... ok
+test_full_diagnostic_device_preserves_exit_through_shutdown (test_cli.CLIOutcomes.test_full_diagnostic_device_preserves_exit_through_shutdown) ... ok
+test_large_file_cleanup_preserves_original_uncertainty (test_cli.CLIOutcomes.test_large_file_cleanup_preserves_original_uncertainty) ... ok
+test_large_file_cleanup_preserves_verified_success (test_cli.CLIOutcomes.test_large_file_cleanup_preserves_verified_success) ... ok
+test_python_cli_arguments_and_publication (test_cli.CLIOutcomes.test_python_cli_arguments_and_publication) ... ok
+test_rust_cli_arguments_and_publication (test_cli.CLIOutcomes.test_rust_cli_arguments_and_publication) ... ok
+test_rust_receivers_reject_self_pin_before_readiness (test_cli.CLIOutcomes.test_rust_receivers_reject_self_pin_before_readiness) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.108s
+
+OK

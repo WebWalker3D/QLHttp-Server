@@ -18,11 +18,49 @@ The Fedora benchmark at QLHttp-Server commit `3e2dd04` is the immutable baseline
 
 The first timer regression run exposed an existing white-box test that changed a pending record's deadline directly. That bypassed the new index. The final change uses the index update for this test and covers stale entries, ACK removal and compaction. The initial failure is retained. [Initial timer regression log](timer-initial-regression.txt)
 
+## Focused results
+
+Three measured source trials per variant. Each trial measured 60 repeated JSON calls and three verified 8 MiB downloads after a separate warmup per workload. The source comparison uses the same Fedora Python and the same fixtures. CPU figures are for the server process tree.
+
+| Source variant | JSON client-call P50 (ms) | 8 MiB median goodput (MiB/s) | Bulk server CPU (% of one core) |
+|---|---:|---:|---:|
+| Unchanged source control | 15.126 | 5.092 | 83.17 |
+| RTO heap only | 14.828 | 5.178 | 82.20 |
+| Receipt wakeup only | 4.669 | 5.059 | 83.76 |
+| Feedback decode only | 15.209 | 4.899 | 82.67 |
+| Initial combined source probe | 4.606 | 5.531 | 82.88 |
+| Receive wakeup only | 15.441 | 5.304 | 83.54 |
+
+The receipt experiment removed **10.46 ms** from the median JSON call and met the 5 ms source-client target. The RTO experiment removes the inspected generator scan and showed a small trial-level difference on this link. The ACK decode experiment measured 4.899 MiB/s. The receive wakeup increased the median goodput to 5.304 MiB/s, with higher JSON latency and no decrease in total bulk CPU utilization. The selected build retains the deadline heap, reusable receipt wakeup, launcher and Node mode normalization. It excludes both feedback-decode and receive-wakeup changes. None of the source variants reached 50 MiB/s.
+
+Thirty measured launches per case followed three warmups. Executing `true` directly took **0.702 ms** at the median. The native wrapper plus `true` took **1.054 ms**, yielding an estimated **0.352 ms** of launcher overhead. The frozen wrapper plus `true` took **57.494 ms**. The same PHP-CGI invocation took **77.631 ms** through the frozen wrapper and **19.332 ms** through the native wrapper. Both launchers passed the direct policy probe for CPU, address space, core-dump and open-file limits, as well as removal of the tested loader and PyInstaller environment variables. All 150 measured launch outcomes verified.
+
+The first complete QCS regression run hit a close-timing error in the single-request large response test. The optimized reusable receipt path could return after carrier feedback and before a peer close arrived. QCS now retains the prior bounded polling handoff in one-shot fetches and draining associations. The original failing run is preserved. [QCS initial regression log](qcs-regression.txt)
+
+## Regression coverage
+
+The selected changes passed all **143 QCS tests**. Quantum Leap Python ran **536 tests** with six environment-dependent skips in the default pass. Separate runs supplied the release Rust executable to the Python cross-language CLI and interoperability tests and exercised raw carriers with CAP_NET_RAW in a private network namespace. The default Rust suite passed **175 tests** and the normally ignored privileged fragmentation test passed separately. The selected frozen candidate passed its manifest check and all six encrypted bundle self-tests.
+
+[QCS suite](selected-qcs.txt) · [Quantum Leap Python suite](selected-ql-python.txt) · [Quantum Leap Rust suite](selected-ql-rust.txt) · [Cross-language session tests](selected-interop-session.txt) · [Privileged carrier tests](selected-raw-carriers.txt) · [Frozen bundle verification](selected-build.txt)
+
 ## Native integration
 
 The Rust library supplies stream open, write, finish, reset, close and event polling, and the wire tests exercise both directions with hybrid authentication. This gives QCS a viable narrow transport boundary. The QCS request parser, verified QLH1 state machine, routing and CGI handlers can stay in Python. The binding would need to own the carrier and its borrowed association together, expose bounded backpressure and pending progress, and map Rust terminal events and errors into the existing QCS client and server contracts. The current Rust CLI is an interoperability and measurement driver.
 
 The native timings include the client process startup and the CLI's 500 ms authenticated close linger. Each direct trial reuses one authenticated session for 32 verified requests. Each bulk trial reuses one session for two verified streams. These are complete-session figures, with no implication of isolated QCS TTFB or per-record CPU latency. The impairment subset uses the same loopback and netem configuration for all four pairings, with warmup and repeated trials. Re-used netem seeds are part of the recorded trial configuration. The 1 MiB loopback probe and the 256 KiB impairment probe are reported separately.
+
+The 24 loopback and 96 impairment trials all verified. On two 1 MiB streams the total loopback session wall clock was **1.261 s** for Rust/Rust and **1.314 s** for Python/Python. On two 256 KiB streams, the relative ordering changed with network conditions.
+
+| Impairment profile | Rust/Rust session P50 (s) | Python/Python session P50 (s) |
+|---|---:|---:|
+| Loopback, 256 KiB | 0.713 | 0.788 |
+| 10 ms RTT | 0.833 | 0.892 |
+| 25 ms RTT, 0.1% configured loss, 50 Mbit/s | 1.353 | 1.543 |
+| 50 ms RTT, 1% configured loss | 3.037 | 2.914 |
+| 100 ms RTT, 3% configured loss, 10 Mbit/s | 8.650 | 8.082 |
+| 200 ms RTT, zero configured loss, 100 Mbit/s | 7.433 | 4.561 |
+
+The high-RTT Rust/Rust cohort also logged more retransmissions than Python/Python. Its two measured trials and the CLI wall clock establish a reason to profile recovery and pacing before changing the default backend. [Loopback raw data](native-loopback.jsonl) · [Impairment raw data](native-impairment.jsonl)
 
 ## Wire behavior and follow-up
 
@@ -52,4 +90,6 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -o /tmp/qcs-native-worker "$qcs/scripts/na
 
 The benchmark-only frozen overlay is built with `freeze_candidate.py` using Python 3.14.10, PyInstaller 6.19.0 and cryptography 51.0.1, with the two campaign Python packages installed into a fresh virtual environment. It retains the original PHP and Node runtime files. For attribution, compare the source probe variants with one another. The original frozen baseline used Python 3.12.3, so comparison with the combined frozen overlay includes a Python toolchain change.
 
-Run the workload commands in the [original report](../README.md) against the candidate bundle, then validate the matrix and summarize the captured data. Select the campaign virtual environment for the QCS client. The profile commands in the original report are diagnostic probes independent of the workload matrix.
+Run the workload commands from the original report against the candidate bundle, then validate the matrix and summarize the captured data. Select the campaign virtual environment for the QCS client. The profile commands in the original report are diagnostic probes independent of the workload matrix.
+
+The campaign code, results and documentation are under [CPAL-1.0](../../LICENSE).
