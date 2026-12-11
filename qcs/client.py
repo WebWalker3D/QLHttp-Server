@@ -135,8 +135,10 @@ class Client:
         try:
             until=min(deadline,time.monotonic()+.25)
             self._write(1,p.received(stream,req.exchange_id,req.head_hash,reply_hash),until)
+            flush=getattr(self.connection,"poll_until_flushed",None)
             while time.monotonic()<until and (self.connection.pending or self.events):
-                event=self._poll(until)
+                event=self.events.popleft() if self.events else (
+                    flush(until) if flush else self._poll(until))
                 if event is not None:self._idle_event(event)
                 if self.connection.closed:break
         except (OSError,RuntimeError,ValueError,BufferError):
