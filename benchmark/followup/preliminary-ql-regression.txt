@@ -1,0 +1,9 @@
+...sss.......................................................................................................................................................................................................................................{"version": "v5", "direction": "python-to-rust", "scenario": "clean", "repeat": 0, "passed": false, "elapsed_seconds": null, "goodput_mbps": [null], "error": "trial: RuntimeError: simulated trial error"}
+{"version": "v5", "direction": "python-to-rust", "scenario": "clean", "repeat": 1, "passed": true, "elapsed_seconds": null, "goodput_mbps": [null], "error": null}
+.........{"version": "v5", "direction": "python-to-rust", "scenario": "clean", "repeat": 0, "passed": true, "elapsed_seconds": null, "goodput_mbps": [null], "error": null}
+{"version": "v5", "direction": "python-to-rust", "scenario": "clean", "repeat": 1, "passed": true, "elapsed_seconds": null, "goodput_mbps": [null], "error": null}
+.....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 538 tests in 168.093s
+
+OK (skipped=3)

@@ -47,9 +47,9 @@ def summarize_native():
     return result
 
 
-def summarize_pressure():
+def summarize_pressure(name):
     cohorts = defaultdict(list)
-    for record in rows("pressure-trials"):
+    for record in rows(name):
         if record["traced"]:
             continue
         row = record["trial_result"]
@@ -62,7 +62,7 @@ def summarize_pressure():
 if __name__ == "__main__":
     summary = {}
     for name in ("receipt-trials", "source-receipt-trials", "rto-trials", "rto-untraced",
-                 "tick-trials", "qualification"):
+                 "tick-trials", "qualification", "send-tick-trials"):
         if (ROOT / f"{name}.jsonl").exists():
             summary[name] = summarize_network(name)
     for name in ("control", "cache", "frames", "burst", "ack-prefix", "ack-prefix-repeat", "combined"):
@@ -71,6 +71,7 @@ if __name__ == "__main__":
             summary[name] = list(source(path))
     if (ROOT / "native-timed.jsonl").is_file():
         summary["native-timed"] = summarize_native()
-    if (ROOT / "pressure-trials.jsonl").is_file():
-        summary["pressure"] = summarize_pressure()
+    for name in ("pressure-trials", "pressure-repeat"):
+        if (ROOT / f"{name}.jsonl").is_file():
+            summary[name] = summarize_pressure(name)
     print(json.dumps(summary, indent=2))

@@ -30,6 +30,14 @@ The experimental drivers timed the verified request loop after establishing the 
 
 [In-driver timing records](native-timed.jsonl) · [Initial pressure trials](pressure-trials.jsonl)
 
+## Selected frozen candidate
+
+The alternating 200 ms qualification used the previous frozen candidate and the rebuilt transport, with six independently started associations per variant. The previous candidate verified **17 of 18** requests and recorded one request deadline. The selected build verified **18 of 18**. Median successful response time was **0.862 s** before and **0.789 s** after. The respective maxima for successful responses were **2.071 s** and **1.630 s**. Recorded kernel UDP receive errors and netem drops were zero in these trials.
+
+The forced write-timeout test fails on the preceding transport because it charges a send attempt, and passes with the staged-record fix. The selected build passed the manifest check, all six encrypted self-tests, 143 QCS tests, and 539 Quantum Leap Python tests with three privileged-carrier skips in the default run.
+
+[Alternating qualification records](qualification.jsonl) · [Forced timeout before](send-tick-unit-before.txt) · [Forced timeout after](send-tick-unit-after.txt)
+
 ## Reproduction
 
 Run each variant separately in the existing private namespace helper. The variant source checkout precedes any installed Quantum Leap package on `PYTHONPATH`. Keep the cryptography package, host CPU policy and QCS revision fixed.
