@@ -11,6 +11,7 @@
 # written by Blaine Bouvier are Copyright (c) 2026 Blaine Bouvier. All Rights Reserved.
 # Contributor: none designated in this notice.
 
+from dataclasses import replace
 import socket
 import tempfile
 import threading
@@ -55,6 +56,58 @@ class LiveQLHttpTests(unittest.TestCase):
                 self.assertFalse(t.is_alive(),"QLHttp server did not exit")
                 if failures:raise failures[0]
                 self.assertEqual(counts,[1])
+
+    def test_virtual_hosts_share_listener_and_bind_each_association(self):
+        server_key = MLDSA65PrivateKey.generate()
+        client_key = MLDSA65PrivateKey.generate()
+        first = p.Profile("first.ql:443", "example/first", bytes(32))
+        second = p.Profile("second.ql:443", "example/second", b"x" * 32, max_body=4096)
+        unknown = replace(second, authority="unknown.ql:443")
+        wrong_scope = replace(second, scope_id=bytes(32))
+        wrong_service = replace(second, service="example/first")
+        outcomes = []
+        with tempfile.TemporaryDirectory() as tmp, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as listener:
+            root = Path(tmp)
+            handlers = []
+            for name in ("first", "second"):
+                site = root / name
+                site.mkdir()
+                (site / "index.html").write_text(name)
+                handlers.append(Handlers(Site(site)))
+            listener.bind(("127.0.0.1", 0))
+
+            def run():
+                for _ in range(5):
+                    try:
+                        with session.accept(listener, server_key, client_key.public_key(), 5) as conn:
+                            outcomes.append(serve_connection(
+                                conn, first, handlers[0], idle_seconds=5, max_requests=1,
+                                virtual_hosts={second.authority.encode(): (second, handlers[1])},
+                            ))
+                    except Exception as error:
+                        outcomes.append(error)
+
+            worker = threading.Thread(target=run, daemon=True)
+            worker.start()
+            for profile, content in ((second, b"second"), (unknown, None), (wrong_scope, None),
+                                     (wrong_service, None), (first, b"first")):
+                with self.subTest(authority=profile.authority, service=profile.service, content=content):
+                    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+                        sock.bind(("127.0.0.1", 0))
+                        with session.connect(sock, listener.getsockname(), client_key, server_key.public_key(), 5) as conn:
+                            if content is None:
+                                with self.assertRaises((TimeoutError, ConnectionError, p.ProtocolError)):
+                                    fetch(conn, profile, "/", timeout=1)
+                            else:
+                                status, _, body = fetch(conn, profile, "/", timeout=5)
+                                self.assertEqual((status, body), (200, content))
+            worker.join(6)
+            self.assertFalse(worker.is_alive())
+        self.assertEqual(outcomes[::4], [1, 1])
+        self.assertRegex(str(outcomes[1]), "unknown virtual host")
+        for error in outcomes[2:4]:
+            self.assertIsInstance(error, p.ProtocolError)
+            self.assertRegex(str(error), "hello service, authority or limits mismatch")
 
     def test_large_asset_streams_across_many_ql_records(self):
         body=b"QL-CONTENT-"*16384

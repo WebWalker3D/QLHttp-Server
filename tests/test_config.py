@@ -146,3 +146,71 @@ scope_id = "0000000000000000000000000000000000000000000000000000000000000000"
         self.assertEqual(result.node, executable)
         self.assertEqual(result.node_route, "/api")
         self.assertEqual(result.handler_timeout, 2.0)
+
+    def test_virtual_hosts_use_independent_site_settings(self):
+        self.write()
+        (self.root / "other").mkdir()
+        with self.cfg.open("a") as f:
+            f.write("""
+[handlers]
+cgi_dir = "/primary-cgi"
+
+[[virtual_hosts]]
+authority = "other.ql:443"
+root = "other"
+service = "other/site"
+scope_id = "1111111111111111111111111111111111111111111111111111111111111111"
+index = ["home.html"]
+max_body_bytes = 4096
+
+[virtual_hosts.handlers]
+cgi_dir = "/other-cgi"
+""")
+        primary = load(self.cfg)
+        (other,) = primary.virtual_hosts
+        self.assertEqual((other.identity, other.peer, other.port), (primary.identity, primary.peer, primary.port))
+        self.assertEqual((other.root, other.index, other.cgi_dir, other.profile.max_body),
+                         (self.root / "other", ("home.html",), "/other-cgi", 4096))
+        self.assertEqual(primary.cgi_dir, "/primary-cgi")
+
+    def test_virtual_host_validation(self):
+        (self.root / "site" / "nested").mkdir()
+        (self.root / "other").mkdir()
+        for authority, root, extra, error in (
+            ("example.ql:443", "other", "", "duplicate"),
+            ("other.ql:443", "site/nested", "", "disjoint"),
+            ("other.ql:443", "keys", "", "outside the served document root"),
+            ("other.ql:443", "other", "port = 1234", "shared listener"),
+        ):
+            with self.subTest(authority=authority, root=root, extra=extra):
+                self.write()
+                with self.cfg.open("a") as f:
+                    f.write(f"""
+[[virtual_hosts]]
+authority = "{authority}"
+root = "{root}"
+service = "other/site"
+scope_id = "1111111111111111111111111111111111111111111111111111111111111111"
+{extra}
+""")
+                with self.assertRaisesRegex(ValueError, error):
+                    load(self.cfg)
+
+    def test_virtual_host_cannot_expose_another_sites_handler(self):
+        self.write()
+        (self.root / "other").mkdir()
+        executable = self.root / "other" / "php-cgi"
+        executable.touch(mode=0o700)
+        with self.cfg.open("a") as f:
+            f.write("""
+[handlers]
+php_cgi = "other/php-cgi"
+
+[[virtual_hosts]]
+authority = "other.ql:443"
+root = "other"
+service = "other/site"
+scope_id = "1111111111111111111111111111111111111111111111111111111111111111"
+""")
+        with self.assertRaisesRegex(ValueError, "outside all document roots"):
+            load(self.cfg)

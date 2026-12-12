@@ -53,11 +53,14 @@ def _handlers(cfg):
 
 def _serve(session, sock, key, peer, cfg, handlers, *, max_requests):
     """A bad authenticated association must not terminate the listening socket."""
+    virtual_hosts = {host.profile.authority.encode("ascii"): (host.profile, _handlers(host))
+                     for host in cfg.virtual_hosts}
     while True:
         try:
             with session.accept(sock, key, peer, cfg.timeout, suite=cfg.crypto_suite) as conn:
                 count = serve_connection(conn, cfg.profile, handlers,
-                                         idle_seconds=cfg.timeout, max_requests=max_requests)
+                                         idle_seconds=cfg.timeout, max_requests=max_requests,
+                                         virtual_hosts=virtual_hosts)
                 print(json.dumps({"event": "session-complete", "requests": count}),
                       file=sys.stderr, flush=True)
         except TimeoutError:
@@ -212,13 +215,18 @@ def main(argv=None):
             method, body, fields = _fetch_input(args, cfg)
         session, key, peer = _transport(cfg)
         if args.command == "check":
-            _handlers(cfg)
+            for host in (cfg, *cfg.virtual_hosts):
+                _handlers(host)
             print(json.dumps({"valid": True, "root": str(cfg.root), "authority": cfg.profile.authority,
                               "service": cfg.profile.service, "crypto_suite": cfg.crypto_suite,
                               "php_enabled": cfg.php_cgi is not None, "node_enabled": cfg.node is not None,
                               "cgi_enabled": cfg.cgi_dir is not None,
                               "max_body_bytes": cfg.profile.max_body,
-                              "max_active_requests": cfg.profile.max_active}, sort_keys=True))
+                              "max_active_requests": cfg.profile.max_active,
+                              **({"virtual_hosts": [
+                                  {"authority": host.profile.authority, "root": str(host.root),
+                                   "service": host.profile.service} for host in cfg.virtual_hosts
+                              ]} if cfg.virtual_hosts else {})}, sort_keys=True))
             return 0
         family = socket.AF_INET6 if ":" in cfg.bind else socket.AF_INET
         with socket.socket(family, socket.SOCK_DGRAM) as sock:
