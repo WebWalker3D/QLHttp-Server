@@ -91,7 +91,7 @@ def _handler_response(handlers,req,body,limit):
     return output,head,p.end(p.sha(head),output.body)
 
 
-def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max_requests=100,max_buffer_bytes=BODY_BUDGET):
+def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max_requests=100,max_buffer_bytes=BODY_BUDGET,virtual_hosts=None):
     """Serve verified requests at most once, with bounded active and lifetime state.
 
     A successful response count records queued complete replies, not application
@@ -224,6 +224,12 @@ def serve_connection(connection,profile:p.Profile,handlers,*,idle_seconds=30,max
                     if received_controls>MAX_CONTROLS:raise p.ProtocolError("control frame budget exhausted")
                     if not setup:
                         if message.kind!=p.HELLO:raise p.ProtocolError("expected HELLO")
+                        if virtual_hosts:
+                            authority=p.hello_authority(message.raw)
+                            if authority!=profile.authority.encode("ascii"):
+                                host=virtual_hosts.get(authority)
+                                if host is None:raise p.ProtocolError("unknown virtual host authority")
+                                profile,handlers=host
                         digest=p.parse_hello(message.raw,profile)
                         emit(p.welcome(profile,digest))
                         setup=True

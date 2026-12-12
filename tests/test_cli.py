@@ -86,7 +86,7 @@ class CLITests(unittest.TestCase):
             def __exit__(self, *args): return False
         fake = mock.Mock()
         fake.accept.side_effect = [Connection(), KeyboardInterrupt()]
-        cfg = mock.Mock(timeout=2, crypto_suite=2, profile=mock.Mock(authority="demo.ql:443"))
+        cfg = mock.Mock(timeout=2, crypto_suite=2, virtual_hosts=(), profile=mock.Mock(authority="demo.ql:443"))
         with mock.patch.object(cli, "serve_connection", side_effect=cli.ProtocolError("bad frame")):
             with contextlib.redirect_stderr(io.StringIO()) as log:
                 cli._serve(fake, object(), object(), object(), cfg, object(), max_requests=1)

@@ -150,7 +150,7 @@ def hello(profile: Profile, nonce: bytes | None = None) -> bytes:
     return frame(HELLO, b"\0\x01"+nonce+profile.context+_lp8(profile.service.encode("ascii"))+
                  _lp16(profile.authority.encode("ascii"))+profile.scope_id+profile.limits)
 
-def parse_hello(raw: bytes, profile: Profile):
+def _hello_parts(raw: bytes):
     obj=Framer().feed(raw)
     if len(obj)!=1 or obj[0].raw!=raw or obj[0].kind!=HELLO:
         raise ProtocolError("invalid hello framing")
@@ -160,6 +160,15 @@ def parse_hello(raw: bytes, profile: Profile):
     at=50
     service,at=_read_lp(data,at,1)
     authority,at=_read_lp(data,at,2)
+    return data, service, authority, at
+
+
+def hello_authority(raw: bytes) -> bytes:
+    return _hello_parts(raw)[2]
+
+
+def parse_hello(raw: bytes, profile: Profile):
+    data, service, authority, at = _hello_parts(raw)
     if (service != profile.service.encode() or authority != profile.authority.encode() or
         data[18:50]!=profile.context or data[at:at+32]!=profile.scope_id or
         data[at+32:]!=profile.limits):

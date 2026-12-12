@@ -12,7 +12,7 @@
 # Contributor: none designated in this notice.
 
 """Strict, explicit pinned-peer QCS TOML configuration."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import ipaddress
 import math
@@ -43,6 +43,7 @@ class Config:
     node_app: Path | None = None
     node_route: str = "/"
     handler_timeout: float = 5.0
+    virtual_hosts: tuple["Config", ...] = ()
 
 
 def _text(value, name):
@@ -88,10 +89,36 @@ def load(path) -> Config:
         if len(raw) > limit:
             raise ValueError("configuration exceeds size limit")
         doc = tomllib.loads(raw.decode("utf-8"))
-    if set(doc) - {"server", "handlers"}:
+    if set(doc) - {"server", "handlers", "virtual_hosts"}:
         raise ValueError("unknown QCS configuration section")
     server = doc.get("server", {})
-    handlers = doc.get("handlers", {})
+    primary = _site_config(server, doc.get("handlers", {}), cfg_path.parent)
+    entries = doc.get("virtual_hosts", [])
+    if not isinstance(entries, list) or len(entries) > 63:
+        raise ValueError("virtual_hosts must be an array of up to 63 site tables")
+    transport_keys = {"identity", "peer", "bind", "port", "timeout_seconds", "crypto_suite"}
+    shared = {key: server[key] for key in transport_keys.intersection(server)}
+    sites = [primary]
+    for entry in entries:
+        if not isinstance(entry, dict) or transport_keys.intersection(entry):
+            raise ValueError("virtual hosts must be site tables using the shared listener settings")
+        settings = {key: value for key, value in entry.items() if key != "handlers"}
+        sites.append(_site_config(shared | settings, entry.get("handlers", {}), cfg_path.parent))
+    if len(sites) > 1:
+        if len({site.profile.authority for site in sites}) != len(sites):
+            raise ValueError("duplicate virtual host authority")
+        for i, site in enumerate(sites):
+            for other in sites[:i]:
+                if site.root.is_relative_to(other.root) or other.root.is_relative_to(site.root):
+                    raise ValueError("virtual host document roots must be disjoint")
+        for site in sites:
+            protected = (cfg_path, site.identity, site.peer, site.php_cgi, site.php_ini, site.node, site.node_app)
+            if any(path.is_relative_to(other.root) for path in protected if path is not None for other in sites):
+                raise ValueError("listener configuration, identities and handler files must be outside all document roots")
+    return replace(primary, virtual_hosts=tuple(sites[1:]))
+
+
+def _site_config(server, handlers, base):
     if not isinstance(server, dict) or not isinstance(handlers, dict):
         raise ValueError("server and handlers sections must be TOML tables")
     required = {"root", "identity", "peer", "authority", "service", "scope_id"}
@@ -103,7 +130,6 @@ def load(path) -> Config:
                     "node_app", "node_route", "timeout_seconds"}
     if set(handlers) - handler_keys:
         raise ValueError("unknown handler setting")
-    base = cfg_path.parent
 
     def locate(value, name):
         candidate = Path(_text(value, name))
