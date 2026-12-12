@@ -57,6 +57,12 @@ qcs fetch --config ../qcs-site/client.toml --host 127.0.0.1 --path /
 
 `qcs init` creates a private project directory and owner-only private keys. It refuses to overwrite an existing directory. The two configurations share the same authority, application service, scope and limits, with opposite identity/pin roles. Keep private keys outside the document root.
 
+### Virtual hosts
+
+One QCS listener can serve several named sites with separate document roots,
+QLH1 profiles and application handlers. See the [virtual hosting guide](docs/VIRTUAL_HOSTS.md)
+for server and client configuration.
+
 ### Portable distribution
 
 The [bundle build instructions](docs/STANDALONE_RUNTIME.md) produce an unpackable Linux directory. Its `bin/qcs` uses packaged Python, Quantum Leap, PHP-CGI and Node; the target machine does not need separately installed application runtimes or a PHP-FPM service.
